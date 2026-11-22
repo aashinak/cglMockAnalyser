@@ -47,7 +47,9 @@ ul.in{margin:0;padding:0;list-style:none}ul.in li{padding:10px 0;border-top:1px 
 .sc{border-top:1px solid var(--ln);padding:14px 0}.sc:first-of-type{border-top:0;padding-top:0}
 .sc .t{display:flex;justify-content:space-between;gap:8px;font-weight:600;margin-bottom:8px}
 .sc .m{color:var(--mu);font-size:14px;margin-top:6px}
-.sc .t>*{min-width:0;overflow-wrap:anywhere}.sc .t>span:last-child{flex:none}nav button{min-width:0}
+.sc .t>*{min-width:0;overflow-wrap:anywhere}.sc .t>span:last-child{flex:none}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand svg{flex:none}
+footer{margin-top:28px;color:var(--mu);font-size:13px;text-align:center}footer a{color:var(--tx);font-weight:600}nav button{min-width:0}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}th{color:var(--mu);font-weight:600}
 @media(min-width:600px){.kp{grid-template-columns:repeat(3,1fr)}}
 .box:has(>.kp){background:color-mix(in srgb,var(--ac) 7%,var(--bg));border:1px solid color-mix(in srgb,var(--ac) 35%,var(--bg));border-left:4px solid var(--ac);border-radius:10px;padding:18px 16px;margin:14px 0}
@@ -60,10 +62,11 @@ ul.in li:has(.r){border-left-color:var(--bad)}ul.in li:has(.g){border-left-color
 </head>
 <body>
 <main>
-<header><h1>CGL Mock Analyser</h1><button class="tg" id="th" aria-label="Switch between light and dark theme"></button></header>
+<header><div class="brand"><svg viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="CGL Mock Analyser logo"><rect width="32" height="32" rx="8" fill="var(--ac)"/><g stroke="var(--bg)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="8"/><path d="M20 20l6 6M10.5 17.5v-2M14 17.5v-5M17.5 17.5V9.5"/></g></svg><h1>CGL Mock Analyser</h1></div><button class="tg" id="th" aria-label="Switch between light and dark theme"></button></header>
 <p class="sub">Log every mock and see how you are really trending.</p>
 <nav role="tablist" id="tabs"></nav>
 <div id="view"></div>
+<footer>Created by <a href="https://github.com/aashinak/cglMockAnalyser" target="_blank" rel="noopener noreferrer">aashinak</a></footer>
 </main>
 <script>
 const SEC1=[["General Intelligence and Reasoning",25,50],["General Awareness",25,50],["Quantitative Aptitude",25,50],["English Comprehension",25,50]];
