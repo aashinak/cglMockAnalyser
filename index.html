@@ -159,7 +159,7 @@ function logRows(k,list,detail){
   return list.map(({d,i})=>{
     const a=calc(d,k),id=k+":"+i;
     return`<div class="item"><div class="t"><button class="lnk" data-view="${id}">${esc(d.mock_name||"Untitled")}</button><b style="color:${band(a.O.mx?a.O.sc/a.O.mx*100:0)}">${f(a.O.sc)}/${f(a.O.mx)}</b></div>
-    <div class="m">${esc(d.date||"")}${d.percentile!=null?" · "+f(n(d.percentile),1)+" percentile":""}</div>${d.note?`<div class="note">${esc(d.note)}</div>`:""}
+    <div class="m">${esc(d.date||"")}${d.platform?" · "+esc(d.platform):""}${d.percentile!=null?" · "+f(n(d.percentile),1)+" percentile":""}</div>${d.note?`<div class="note">${esc(d.note)}</div>`:""}
     ${detail&&a.S[0]?statGrid(a.S[0]):""}
     <div class="acts"><button class="lnk" data-view="${id}">View</button><button class="lnk" data-edit="${id}">Edit</button>${pend===id?`<button class="lnk x" data-del="${id}">Confirm delete</button><button class="lnk mu" data-cdel="1">Cancel</button>`:`<button class="lnk x" data-askdel="${id}">Delete</button>`}</div></div>`;
   }).join("");
@@ -168,7 +168,7 @@ function logRows(k,list,detail){
 // ---------- prompt / forms ----------
 const tpl=k=>{
   const sp=spec(k);
-  return JSON.stringify({type:k,tier:k==="sectional"?st:undefined,mock_name:"",date:"YYYY-MM-DD",percentile:null,marks_per_correct:sp.pos,negative_marks:sp.neg,time_taken_min:0,
+  return JSON.stringify({type:k,tier:k==="sectional"?st:undefined,mock_name:"",platform:"",date:"YYYY-MM-DD",percentile:null,marks_per_correct:sp.pos,negative_marks:sp.neg,time_taken_min:0,
     sections:sp.secs.map(s=>({name:s[0],total_q:s[1],attempted:0,correct:0,wrong:0,unattempted:0,score:0,max_score:s[2],time_min:0,...(s[4]?{qualifying:true}:{})}))},null,1);
 };
 const promptFor=k=>`You are a data-extraction assistant. I am attaching screenshots of my SSC CGL ${spec(k).label} result (scorecard and section table).
@@ -191,7 +191,8 @@ function buildForm(k,seed){
   const d=seed||{};
   return`<div class="grid"><div><label>Mock name</label><input type="text" id="m_name" placeholder="e.g. Testbook Mock 8" value="${esc(d.mock_name||"")}"></div>
   <div><label>Date</label><input type="date" id="m_date" value="${/^\d{4}-\d\d-\d\d$/.test(d.date||"")?d.date:today()}"></div></div>
-  <div style="margin-bottom:4px"><label>Percentile (optional)</label><input type="number" step="0.01" min="0" max="100" id="m_pct" value="${d.percentile!=null?esc(d.percentile):""}"></div>
+  <div class="grid" style="margin-bottom:4px"><div><label>Platform</label><input type="text" id="m_plat" placeholder="e.g. Testbook, Oliveboard" value="${esc(d.platform||"")}"></div>
+  <div><label>Percentile (optional)</label><input type="number" inputmode="decimal" step="0.01" min="0" max="100" id="m_pct" value="${d.percentile!=null?esc(d.percentile):""}"></div></div>
   <div class="live" id="live"></div>
   ${secs.map((s,i)=>{const b=budget(s.name,tierOf(d.sections?d:{tier:k==="sectional"?st:undefined},k));return`
   <div class="sec" data-name="${esc(s.name)}" data-tq="${n(s.total_q)||25}" data-q="${isQual(s)?1:0}">
@@ -214,6 +215,7 @@ function readForm(k){
   return Object.assign({},shown||{},{
     type:k,tier:k==="sectional"?st:undefined,
     mock_name:$("#m_name").value.trim()||sp.label,
+    platform:$("#m_plat").value.trim(),
     date:$("#m_date").value||today(),
     marks_per_correct:sp.pos,negative_marks:sp.neg,
     total_score:+P.reduce((a,s)=>a+s.score,0).toFixed(2),max_score:P.reduce((a,s)=>a+s.max_score,0),
@@ -252,7 +254,7 @@ function render(d,can){
   if(O.t)kp.push([f(O.t)+" min","Time"]);
   if(d.percentile!=null)kp.push([f(n(d.percentile),1)+"%","Percentile"]);
   $("#out").innerHTML=`
-  <h2>${esc(d.mock_name||spec(k).label)}${d.date&&d.date!=="YYYY-MM-DD"?" · "+esc(d.date):""}</h2>
+  <h2>${esc(d.mock_name||spec(k).label)}${d.platform?" · "+esc(d.platform):""}${d.date&&d.date!=="YYYY-MM-DD"?" · "+esc(d.date):""}</h2>
   <div class="card"><div class="big" style="color:${band(O.mx?O.sc/O.mx*100:0)}">${f(O.sc)}<span class="mu" style="font-size:20px;font-weight:600">/${f(O.mx)}</span></div>
   <div class="kp">${kp.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div></div>
   ${can?`<div class="row"><button class="btn sv">${editIdx!=null?"Save changes":"Save attempt"}</button></div>`:""}
