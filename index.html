@@ -4,1165 +4,439 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CGL Mock Analyser</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&display=swap">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232d55f0'/><g fill='white'><rect x='13' y='34' width='10' height='16' rx='2'/><rect x='27' y='24' width='10' height='26' rx='2'/><rect x='41' y='12' width='10' height='38' rx='2'/><rect x='10' y='53' width='44' height='3' rx='1.5'/></g></svg>">
 <style>
-:root{--bg:#fafafa;--tx:#141414;--mu:#6d6d73;--ln:#e7e7ea;--sf:#f1f1f4;--ac:#2d55f0;--ok:#16824f;--bad:#c9363e;--wn:#a96a00;--pc:#7c3aed;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-:root[data-theme="dark"]{--bg:#0e0e10;--tx:#ececf0;--mu:#8e8e98;--ln:#26262b;--sf:#17171b;--ac:#8aa4ff;--ok:#4cc78a;--bad:#ff7b82;--wn:#e6b04a;--pc:#b794f6;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#fafafa;--tx:#141414;--mu:#6d6d73;--ln:#e7e7ea;--sf:#f1f1f4;--ac:#2d55f0;--ok:#16824f;--bad:#c9363e;--wn:#a96a00;--s-r:#7c3aed;--s-g:#db2777;--s-m:#2563eb;--s-e:#0d9488;--s-c:#6d6d73;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#0e0e10;--tx:#ececf0;--mu:#8e8e98;--ln:#26262b;--sf:#17171b;--ac:#8aa4ff;--ok:#4cc78a;--bad:#ff7b82;--wn:#e6b04a;--s-r:#a78bfa;--s-g:#f472b6;--s-m:#60a5fa;--s-e:#2dd4bf;--s-c:#8e8e98;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;-webkit-text-size-adjust:100%}
-main{max-width:720px;margin:0 auto;padding:20px 18px 115px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
-h1{font-size:20px;font-weight:700;margin:0;letter-spacing:-.01em}
-h2{font-size:13px;font-weight:600;color:var(--mu);margin:0 0 12px;text-transform:uppercase;letter-spacing:.03em}
-p.sub{color:var(--mu);margin:4px 0 18px;font-size:14px}
-.tg{background:none;border:1px solid var(--ln);color:var(--tx);width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;font-size:13px;font-weight:600}
-nav{display:flex;gap:6px;background:var(--bg);border-top:1px solid var(--ln);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));margin:0;position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:720px;z-index:20}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--mu);font-family:inherit;font-weight:600;font-size:12px;padding:2px;cursor:pointer;white-space:nowrap}
-nav button[aria-selected=true]{color:var(--tx)}
-nav button[aria-selected=true] .ic{background:var(--ac);color:var(--bg)}
-nav .ic{display:flex;width:60px;height:30px;align-items:center;justify-content:center;border-radius:15px;pointer-events:none;transition:background .15s}
-button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.box{padding:20px 0;border-bottom:1px solid var(--ln)}
-details summary{cursor:pointer;font-weight:600;user-select:none}
-textarea,input[type="text"],input[type="number"],input[type="date"],select{width:100%;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--tx);font:14px/1.4 inherit;padding:9px 10px}
-textarea{min-height:135px;font:13px/1.4 ui-monospace,Menlo,monospace;resize:vertical}
-pre.pr{white-space:pre-wrap;max-height:240px;overflow:auto;background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace}
-.btn{background:var(--tx);color:var(--bg);border:1px solid var(--tx);border-radius:8px;padding:9px 15px;font:600 14px inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn.g{background:transparent;color:var(--tx);border-color:var(--ln)}
-.btn.sm{padding:5px 10px;font-size:12px;border-radius:6px}
-.btn.bad{border-color:var(--bad);color:var(--bad);background:transparent}
-.btn[data-f],.btn[data-pf],.btn[data-st],.btn[data-sf],.btn[data-mode]{flex:0 0 auto;padding:6px 13px;border-radius:999px;font-size:13px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
-.row .btn{flex:1 1 auto}
-.pills{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
-.tier-bar{display:flex;gap:6px;flex-wrap:wrap;padding:10px;background:var(--sf);border:1px solid var(--ln);border-radius:10px;margin:0 0 14px;align-items:center;justify-content:space-between}
-.tier-bar .pills{margin:0}
-.err{color:var(--bad);margin-top:8px;font-weight:600;font-size:14px}
-.okmsg{color:var(--ok);margin-top:8px;font-weight:600;font-size:14px}
-.kp{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 14px}
-.kp b{display:block;font-size:24px;font-weight:700;line-height:1.15;letter-spacing:-.02em}
-.kp span{color:var(--mu);font-size:13px}
-.kp div:first-child{grid-column:1/-1}
-.kp div:first-child b{font-size:38px;color:var(--ac)}
-.scroll{overflow-x:auto}
-.bar{height:5px;background:var(--ln);border-radius:3px;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:18px 16px 96px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:19px;margin:0}
+h2{font-size:12px;font-weight:700;color:var(--mu);margin:26px 0 10px;text-transform:uppercase;letter-spacing:.04em}
+button{font:inherit;color:inherit;cursor:pointer}
+.tg{width:36px;height:36px;border-radius:50%;border:1px solid var(--ln);background:none}
+.tabs{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;display:flex;background:var(--bg);border-top:1px solid var(--ln);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:20}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:6px 2px;font-size:12px;font-weight:600;color:var(--mu)}
+.tabs button.on{color:var(--ac)}
+.tabs svg{width:22px;height:22px}
+.live{position:sticky;top:0;z-index:5;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:9px 12px;margin:12px 0 0;display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.focus{border-left:4px solid var(--ac);background:var(--sf);border-radius:10px;padding:12px 14px;margin-top:12px}
+small{font-size:12px;font-weight:700}
+.cta{margin-top:12px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.pill{border:1px solid var(--ln);background:none;border-radius:999px;padding:6px 13px;font-size:14px}
+.pill.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.btn{background:var(--tx);color:var(--bg);border:1px solid var(--tx);border-radius:8px;padding:9px 16px;font-weight:600;font-size:14px}
+.btn.g{background:none;color:var(--tx);border-color:var(--ln)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+input,select,textarea{width:100%;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--tx);font:16px inherit;padding:10px}
+textarea{min-height:130px;font:13px ui-monospace,Menlo,monospace}
+pre{white-space:pre-wrap;max-height:220px;overflow:auto;background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:10px;font:12px ui-monospace,Menlo,monospace}
+label{display:block;font-size:12px;font-weight:600;color:var(--mu);margin-bottom:3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sec{border:1px solid var(--ln);border-radius:10px;padding:12px;margin-top:10px}
+.sec .t{margin-bottom:8px}
+.t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:16px}
+.big{font-size:36px;font-weight:800;letter-spacing:-.02em;color:var(--ac);line-height:1.1}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;margin-top:14px}
+.kp b{display:block;font-size:20px;line-height:1.2}
+.kp span,.st span,.m{font-size:12px;color:var(--mu)}
+.bar{height:5px;background:var(--ln);border-radius:3px;overflow:hidden;margin:8px 0}
 .bar i{display:block;height:100%;background:var(--ac)}
-ul.in{margin:0;padding:0;list-style:none}
-ul.in li{padding:2px 0 2px 12px;margin:11px 0;border-left:3px solid var(--ln);font-size:15px}
-ul.in li:first-child{margin-top:0}
-ul.in li:has(.r){border-left-color:var(--bad)}
-ul.in li:has(.g){border-left-color:var(--ok)}
-ul.in li:has(.y){border-left-color:var(--wn)}
-.g{color:var(--ok)}.r{color:var(--bad)}.y{color:var(--wn)}.p{color:var(--pc)}.mu{color:var(--mu)}
-.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--sf);border:1px solid var(--ln);vertical-align:middle;margin-left:5px}
-.badge.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,var(--ln))}
-.badge.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--ln))}
-.badge.t1{color:var(--ac);border-color:color-mix(in srgb,var(--ac) 35%,var(--ln))}
-.badge.t2{color:var(--pc);border-color:color-mix(in srgb,var(--pc) 35%,var(--ln))}
-.hist{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-top:1px solid var(--ln);align-items:center}
-.hist:first-child{border-top:0;padding-top:2px}
-.hist-acts{display:flex;gap:8px;flex:none;align-items:center}
-.lnk{background:none;border:0;color:var(--tx);font:inherit;font-weight:600;cursor:pointer;padding:0;text-align:left}
-.lnk.sm{font-size:13px;font-weight:600}
-.lnk.x{color:var(--bad);font-weight:600;font-size:13px}
-.sc{border-top:1px solid var(--ln);padding:14px 0}
-.sc:first-of-type{border-top:0;padding-top:0}
-.sc .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:600;margin-bottom:8px}
-.sc .m{color:var(--mu);font-size:13px;margin-top:6px}
-.sc .t>*{min-width:0;overflow-wrap:anywhere}.sc .t>span:last-child{flex:none}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand svg{flex:none}
-footer{margin-top:28px;color:var(--mu);font-size:13px;text-align:center}
+.st{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px;text-align:center}
+.st b{display:block;font-size:17px;color:var(--tx)}
+.item{padding:14px 0;border-top:1px solid var(--ln)}
+.item:first-child{border-top:0}
+.lnk{background:none;border:0;padding:0;font-weight:600;text-align:left}
+.lnk.x{color:var(--bad)}
+.acts{display:flex;gap:20px;margin-top:4px;font-size:13px}
+.acts .lnk{font-size:13px;padding:8px 0}
+.badge{font-size:11px;font-weight:700;border:1px solid var(--ln);border-radius:999px;padding:1px 7px;margin-left:6px;color:var(--mu)}
+.g{color:var(--ok)}.r{color:var(--bad)}.y{color:var(--wn)}.mu{color:var(--mu)}
+ul.in{list-style:none;margin:0;padding:0}
+ul.in li{border-left:3px solid var(--ln);padding:2px 0 2px 10px;margin:9px 0;font-size:14px}
+.err{color:var(--bad);font-weight:600;font-size:14px;margin-top:8px}
+.ok{color:var(--ok);font-weight:600;font-size:14px;margin-top:8px}
+.scroll{overflow-x:auto}
+details{margin-top:26px}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+.note{white-space:pre-wrap;font-size:14px;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#nt{min-height:120px;font:15px/1.5 system-ui,sans-serif}
+.empty{color:var(--mu);padding:20px 0}
+footer{margin-top:30px;text-align:center;font-size:13px;color:var(--mu)}
 footer a{color:var(--tx);font-weight:600}
-.box:has(>.kp){background:color-mix(in srgb,var(--ac) 6%,var(--bg));border:1px solid color-mix(in srgb,var(--ac) 30%,var(--bg));border-left:4px solid var(--ac);border-radius:10px;padding:18px 16px;margin:14px 0}
-.box:has(>.kp)>h2{color:var(--ac)}
-.out-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.out-hd h2{margin:0}
-.grid2{display:grid;grid-template-columns:1fr;gap:10px}
-.grid3{display:grid;grid-template-columns:1fr;gap:8px}
-.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.fld label{display:block;font-size:12px;color:var(--mu);margin-bottom:4px;font-weight:600}
-.sec-edit{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:10px;margin-top:10px}
-.sec-edit input{background:var(--bg)}
-.sec-edit-hd{font-weight:600;font-size:13px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.chart-wrap{position:relative}
-.tip{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:8px 11px;font-size:13px;margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin-bottom:6px}
-.legend span{display:inline-flex;align-items:center;gap:5px}
-.legend i{display:inline-block;width:14px;height:3px;border-radius:2px}
-.err-tags{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
-@media(min-width:520px){
-  .grid2{grid-template-columns:1fr 1fr}
-  .grid3{grid-template-columns:repeat(3,1fr)}
-  .grid4{grid-template-columns:repeat(4,1fr)}
-}
-@media(min-width:600px){
-  .kp{grid-template-columns:repeat(3,1fr)}
-  .err-tags{grid-template-columns:repeat(4,1fr)}
-}
+@media(max-width:380px){.st b{font-size:15px}}
 </style>
 </head>
 <body>
 <main>
-<header>
-  <div class="brand">
-    <svg viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="CGL Mock Analyser logo">
-      <rect width="32" height="32" rx="8" fill="var(--ac)"/>
-      <g stroke="var(--bg)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="14" cy="14" r="8"/><path d="M20 20l6 6M10.5 17.5v-2M14 17.5v-5M17.5 17.5V9.5"/>
-      </g>
-    </svg>
-    <h1>CGL Mock Analyser</h1>
-  </div>
-  <button type="button" class="tg" id="th" aria-label="Switch between light and dark theme"></button>
-</header>
-<p class="sub">Log every mock, track percentiles &amp; pacing, and see how you are trending.</p>
-<nav role="tablist" id="tabs"></nav>
+<header><h1>CGL Mock Analyser</h1><button class="tg" id="th" aria-label="Toggle theme"></button></header>
+<div class="tabs" id="tabs"></div>
 <div id="view"></div>
 <footer>Created by <a href="https://github.com/aashinak/cglMockAnalyser" target="_blank" rel="noopener noreferrer">aashinak</a></footer>
 </main>
-
 <script>
-// [name, total_q, max_score, default_time_min, is_qualifying]
-const SEC1=[
-  ["General Intelligence and Reasoning",25,50,15,false],
-  ["General Awareness",25,50,15,false],
-  ["Quantitative Aptitude",25,50,15,false],
-  ["English Comprehension",25,50,15,false]
-];
-const SEC2=[
-  ["Mathematical Abilities",30,90,30,false],
-  ["Reasoning and General Intelligence",30,90,30,false],
-  ["English Language and Comprehension",45,135,40,false],
-  ["General Awareness",25,75,20,false],
-  ["Computer Knowledge",20,60,15,true]
-];
-
-const isQual=s=>Boolean(s?.qualifying)||/comput/i.test(s?.name||"");
-const secTierOf=d=>{
-  if(d?.tier==="tier2"||d?.tier==="tier1")return d.tier;
-  if(n(d?.marks_per_correct)===3||n(d?.negative_marks)===1)return"tier2";
-  const s0=d?.sections?.[0];
-  if(s0&&(n(s0.total_q)>25||n(s0.max_score)>50||isQual(s0)))return"tier2";
-  return"tier1";
-};
-
-const mk=(t,name,pos,neg,secs,extra)=>JSON.stringify(Object.assign({
-  type:t,
-  tier:extra.tier||undefined,
-  mock_name:name,
-  platform:"",
-  date:"YYYY-MM-DD",
-  marks_per_correct:pos,
-  negative_marks:neg,
-  total_score:0,
-  max_score:secs.filter(s=>!s[4]).reduce((a,s)=>a+s[2],0),
-  rank:null,
-  total_students:null,
-  percentile:null,
-  time_taken_min:0,
-  time_allowed_min:extra.t,
-  sections:secs.map(s=>Object.assign({
-    name:s[0],total_q:s[1],attempted:0,correct:0,wrong:0,unattempted:0,score:0,max_score:s[2],time_min:0
-  },s[4]?{qualifying:true}:{}))
-},extra.o||{}),null,1);
-
-const T={
-  overall:{label:"Dashboard"},
-  full:{
-    label:"Tier 1 Mock",pos:2,neg:.5,time:60,
-    secs:SEC1,
-    about:"4 sections, 25 Q / 50 marks / 15 min each (100 Q, 200 marks, 60 min total).",
-    ex:mk("full","Mock name",2,.5,SEC1,{t:60})
-  },
-  sectional:{
-    label:"Sectional Mock",pos:2,neg:.5,time:15,
-    secs:[SEC1[2]],
-    about:"Single subject sectional test.",
-    ex:mk("sectional","Mock name",2,.5,[SEC1[2]],{t:15,tier:"tier1"})
-  },
-  tier2:{
-    label:"Tier 2 Mock",pos:3,neg:1,time:135,
-    secs:SEC2,
-    about:"Maths (30Q/90M/30m), Reasoning (30Q/90M/30m), English (45Q/135M/40m), GA (25Q/75M/20m) = 390 merit marks, plus qualifying Computer Knowledge (20Q/60M/15m). Total time 135 min.",
-    ex:mk("tier2","Mock name",3,1,SEC2,{t:135})
-  }
-};
-
-let cur="overall",secTier="tier1",secSubIdx=2,shown=null,editIdx=null,canSaveShown=false,inputMode="ai",flt="full",secFlt="all",platFlt="all",pendingDel=null;
-
-const secSpec=(k,st=secTier,idx=secSubIdx)=>{
-  if(k==="tier2")return{pos:3,neg:1,time:135,secs:SEC2,label:"Tier 2 Full Mock"};
-  if(k==="sectional"){
-    const list=st==="tier2"?SEC2:SEC1;
-    const s=list[idx]||list[0];
-    return st==="tier2"
-      ?{pos:3,neg:1,time:s[3],secs:[s],label:"Tier 2 Sectional"}
-      :{pos:2,neg:.5,time:s[3],secs:[s],label:"Tier 1 Sectional"};
-  }
-  return{pos:2,neg:.5,time:60,secs:SEC1,label:"Tier 1 Full Mock"};
-};
-
-const promptFor=k=>{
-  if(k==="sectional"){
-    const isT2=secTier==="tier2";
-    const pos=isT2?3:2,neg=isT2?1:.5;
-    const about=isT2
-      ?"One Tier 2 subject (+3/−1): Maths (30Q/90M/30m), Reasoning (30Q/90M/30m), English (45Q/135M/40m), GA (25Q/75M/20m), or Computer Knowledge (20Q/60M/15m)."
-      :"One Tier 1 subject (+2/−0.5): Reasoning, GA, Quantitative Aptitude, or English (25Q/50M/15m).";
-    const sample=isT2?SEC2[0]:SEC1[2];
-    const ex=mk("sectional","Mock name",pos,neg,[sample],{t:sample[3],tier:secTier});
-    return `You are a data-extraction assistant. I am attaching screenshots of my SSC CGL ${isT2?"Tier 2":"Tier 1"} Sectional Mock result and analysis pages (scorecard and section summary).
-
-Task: read every screenshot carefully and return ONE JSON object that follows the template below exactly.
-
-Rules:
-1. Output ONLY valid JSON. No markdown fences, no explanation before or after.
-2. Copy numbers exactly as shown. Never guess. If a value is not visible, use null (for text or rank fields) or compute it only when it is plain arithmetic: unattempted = total_q - attempted, attempted = correct + wrong.
-3. "tier" must be "${secTier}". "marks_per_correct" is ${pos} and "negative_marks" is ${neg} (unless screenshots show otherwise). negative_marks is a positive number.
-4. Times in minutes (decimals allowed, e.g. 12.5). Convert mm:ss to minutes.
-5. "date" format is YYYY-MM-DD. "percentile" is 0 to 100.
-6. "sections": single object for the tested subject (${about}). Keep the exact section name shown. If it is Tier 2 Computer Knowledge, set "qualifying": true.
-7. Do NOT add topic-wise or question-wise data. Only the fields in the template.
-8. If several screenshots show the same data, do not duplicate it.
-
-Template:
-${ex}`;
-  }
-  return `You are a data-extraction assistant. I am attaching screenshots of my SSC CGL ${T[k].label} result and analysis pages (scorecard and section-wise table).
-
-Task: read every screenshot carefully and return ONE JSON object that follows the template below exactly.
-
-Rules:
-1. Output ONLY valid JSON. No markdown fences, no explanation before or after.
-2. Copy numbers exactly as shown. Never guess. If a value is not visible, use null (for text or rank fields) or compute it only when it is plain arithmetic: unattempted = total_q - attempted, attempted = correct + wrong.
-3. "marks_per_correct" and "negative_marks" are the marking scheme used in the test (${T[k].pos} and ${T[k].neg} unless the screenshots show otherwise). negative_marks is a positive number.
-4. Times in minutes (decimals allowed, e.g. 7.5). Convert mm:ss to minutes.
-5. "date" format is YYYY-MM-DD. "percentile" is 0 to 100.
-6. "sections": one object per section shown in the screenshots (${T[k].about}). Keep the section names as shown. For Tier 2 Computer Knowledge, set "qualifying": true and exclude its 60 marks from "total_score" and "max_score" (merit max is 390).
-7. Do NOT add topic-wise or question-wise data. Only the fields in the template.
-8. If several screenshots show the same data, do not duplicate it.
-
-Template:
-${T[k].ex}`;
-};
+// [name, total_q, max_marks, minutes, qualifying]
+const SEC1=[["General Intelligence and Reasoning",25,50,15],["General Awareness",25,50,15],["Quantitative Aptitude",25,50,15],["English Comprehension",25,50,15]];
+const SEC2=[["Mathematical Abilities",30,90,30],["Reasoning and General Intelligence",30,90,30],["English Language and Comprehension",45,135,40],["General Awareness",25,75,20],["Computer Knowledge",20,60,15,1]];
+const LAB={dash:"Dashboard",full:"Tier 1",sectional:"Sectional",tier2:"Tier 2"};
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ld=k=>{try{return JSON.parse(localStorage.getItem("cgl:"+k)||"[]")}catch(e){return[]}};
 const sv=(k,v)=>{try{localStorage.setItem("cgl:"+k,JSON.stringify(v));return true}catch(e){return false}};
 const n=v=>Number.isFinite(+v)&&v!==null&&v!==""?+v:0;
-const f=(v,d=1)=>!Number.isFinite(v)?"0":(Number.isInteger(v)?String(v):v.toFixed(d));
+const f=(v,d=1)=>String(+(+v).toFixed(d));
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const nm=s=>{s=(s||"").toLowerCase();return/reason|intellig/.test(s)?"Reasoning":/aware|gk/.test(s)?"General Awareness":/quant|math/.test(s)?"Maths":/english/.test(s)?"English":/comput/.test(s)?"Computer":(s||"Other")};
+const isQual=s=>Boolean(s?.qualifying)||/comput/i.test(s?.name||"");
+const secTierOf=d=>{
+  if(d?.tier==="tier2"||d?.tier==="tier1")return d.tier;
+  if(n(d?.marks_per_correct)===3||n(d?.negative_marks)===1)return"tier2";
+  const s0=d?.sections?.[0];
+  return s0&&(n(s0.total_q)>25||n(s0.max_score)>50||isQual(s0))?"tier2":"tier1";
+};
+const tierOf=(d,k)=>k==="tier2"?"tier2":k==="sectional"?secTierOf(d):"tier1";
+const band=p=>p>=70?"var(--ok)":p>=45?"var(--wn)":"var(--bad)";
+const COL={Reasoning:"var(--s-r)","General Awareness":"var(--s-g)",Maths:"var(--s-m)",English:"var(--s-e)",Computer:"var(--s-c)"};
+const tint=(v,c)=>`<i style="font-style:normal;color:${c}">${v}</i>`;
+const LEG='<p class="m">Bar colour shows share of marks: <span class="g">green 70%+</span> · <span class="y">amber 45–70%</span> · <span class="r">red under 45%</span></p>';
+const budget=(name,tier)=>(tier==="tier2"?SEC2:SEC1).find(s=>nm(s[0])===nm(name))?.[3];
+const key=d=>/^\d{4}-\d\d-\d\d$/.test(d.date||"")?Date.parse(d.date):(d._t||0);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 
-const DEFAULT_CFG={
-  targets:{full:155,tier2:325,sectional_t1:42,sectional_t2:75},
-  budgets:{
-    "full:Reasoning":15,"full:General Awareness":15,"full:Maths":15,"full:English":15,
-    "tier2:Maths":30,"tier2:Reasoning":30,"tier2:English":40,"tier2:General Awareness":20,"tier2:Computer":15,
-    "sectional_t1:Reasoning":15,"sectional_t1:General Awareness":15,"sectional_t1:Maths":15,"sectional_t1:English":15,
-    "sectional_t2:Maths":30,"sectional_t2:Reasoning":30,"sectional_t2:English":40,"sectional_t2:General Awareness":20,"sectional_t2:Computer":15
+let cur="dash",mode="manual",st="tier1",si=2,shown=null,editIdx=null,canSave=false,dk="full",dst="tier1",dsi=0,pend=null;
+try{const u=JSON.parse(localStorage.getItem("cgl:ui")||"{}");if(LAB[u.cur])cur=u.cur;if(["full","sectional","tier2"].includes(u.dk))dk=u.dk;if(u.dst)dst=u.dst==="tier2"?"tier2":"tier1";if(u.dsi!==undefined)dsi=n(u.dsi);if(u.st)st=u.st==="tier2"?"tier2":"tier1";if(u.si!==undefined)si=n(u.si)}catch(e){}
+
+const spec=k=>{
+  if(k==="tier2")return{pos:3,neg:1,secs:SEC2,label:"Tier 2 Mock",info:"Paper-I Session I: 150 Q · 450 marks (390 merit + 60 Computer, qualifying) · 135 min with locked section timers (30 / 30 / 40 / 20 / 15) · +3 / −1 per question, Computer included. The 15-min typing test (DEST) is separate and not logged here."};
+  if(k==="sectional"){
+    const t2=st==="tier2",L=t2?SEC2:SEC1,s=L[si]||L[0];
+    return{pos:t2?3:2,neg:t2?1:.5,secs:[s],label:(t2?"Tier 2":"Tier 1")+" Sectional ("+nm(s[0])+")",info:`${s[1]} Q · ${s[2]} marks · ${s[3]} min locked timer · ${t2?"+3 / −1":"+2 / −0.5"} per question${s[4]?" · qualifying section":""}`};
   }
-};
-const ldCfg=()=>{
-  try{
-    const c=JSON.parse(localStorage.getItem("cgl:cfg")||"{}");
-    return{targets:{...DEFAULT_CFG.targets,...(c.targets||{})},budgets:{...DEFAULT_CFG.budgets,...(c.budgets||{})}};
-  }catch(e){return JSON.parse(JSON.stringify(DEFAULT_CFG))}
-};
-const svCfg=c=>{try{localStorage.setItem("cgl:cfg",JSON.stringify(c))}catch(e){}};
-
-const ico=p=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const IC={
-  overall:ico('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
-  full:ico('<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>'),
-  sectional:ico('<circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/>'),
-  tier2:ico('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>')
+  return{pos:2,neg:.5,secs:SEC1,label:"Tier 1 Mock",info:"100 Q · 200 marks · 60 min, with a locked 15 min per section (no carry-over) · +2 / −0.5 per question. Qualifying only, not counted in final merit."};
 };
 
-function tabs(){
-  $("#tabs").innerHTML=Object.keys(T).map(k=>`<button type="button" role="tab" aria-selected="${k==cur}" data-k="${k}"><span class="ic">${IC[k]}</span>${T[k].label.replace(" Mock","")}</button>`).join("");
-  $("#tabs").onclick=e=>{
-    const k=e.target.closest("button")?.dataset.k;
-    if(k){cur=k;shown=null;editIdx=null;canSaveShown=false;pendingDel=null;tabs();page()}
-  };
-}
-
-function todayStr(){
-  const d=new Date();
-  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-}
-
-function buildManualForm(k,seed){
-  const spec=secSpec(k);
-  const secs=(seed&&Array.isArray(seed.sections)&&seed.sections.length)?seed.sections:spec.secs.map(s=>({
-    name:s[0],total_q:s[1],attempted:0,correct:0,wrong:0,unattempted:s[1],score:0,max_score:s[2],time_min:0,qualifying:Boolean(s[4])
-  }));
-  const d=seed||{mock_name:"",platform:"",date:todayStr(),percentile:"",rank:"",total_students:"",time_taken_min:""};
-  const list=secTier==="tier2"?SEC2:SEC1;
-  const activeSubName=secs[0]?.name||list[secSubIdx]?.[0]||list[0][0];
-  const activeLimit=spec.secs[0]?.[3]||15;
-
-  return `
-  ${k==="sectional"?`
-    <div class="fld" style="margin-bottom:10px">
-      <label>Subject (${secTier==="tier2"?"Tier 2 · +3 / −1":"Tier 1 · +2 / −0.5"})</label>
-      <select id="m_subsel">
-        ${list.map((s,idx)=>`<option value="${idx}" ${nm(s[0])===nm(activeSubName)?"selected":""}>${esc(s[0])} (${s[1]} Q · ${s[2]} Marks · ${s[3]} min${s[4]?" · Qualifying":""})</option>`).join("")}
-      </select>
-    </div>`:""}
-  <div class="grid2">
-    <div class="fld"><label>Mock Name</label><input type="text" id="m_name" placeholder="e.g. Testbook Sectional #8" value="${esc(d.mock_name||"")}"></div>
-    <div class="fld"><label>Platform</label><input type="text" id="m_plat" placeholder="e.g. Testbook, Oliveboard, PYQ" value="${esc(d.platform||"")}"></div>
-  </div>
-  <div class="grid3" style="margin-top:10px">
-    <div class="fld"><label>Date</label><input type="date" id="m_date" value="${esc(/^\d{4}-\d\d-\d\d$/.test(d.date||"")?d.date:todayStr())}"></div>
-    <div class="fld"><label>Percentile (%)</label><input type="number" step="0.01" min="0" max="100" id="m_pct" placeholder="e.g. 92.4" value="${d.percentile!=null?esc(d.percentile):""}"></div>
-    <div class="fld"><label>Rank (optional)</label><input type="number" min="1" id="m_rank" placeholder="e.g. 1420" value="${d.rank!=null?esc(d.rank):""}"></div>
-  </div>
-  <div id="m_secs">${secs.map((s,i)=>{
-    const lim=k==="sectional"?activeLimit:(spec.secs[i]?.[3]||"");
-    return `
-    <div class="sec-edit" data-si="${i}">
-      <div class="sec-edit-hd">
-        <span class="ms-lbl">${esc(s.name)}${isQual(s)?' <span class="badge">Qualifying</span>':''}</span>
-        <span class="mu" id="m_sc_${i}">0/${n(s.max_score)||n(s.total_q)*spec.pos}</span>
-      </div>
-      <input type="hidden" class="ms-name" value="${esc(s.name)}">
-      <input type="hidden" class="ms-qual" value="${isQual(s)?1:0}">
-      <div class="grid4">
-        <div class="fld"><label>Total Q</label><input type="number" min="1" class="ms-tq" value="${n(s.total_q)||25}"></div>
-        <div class="fld"><label>Right</label><input type="number" min="0" class="ms-c" value="${n(s.correct)||""}" placeholder="0"></div>
-        <div class="fld"><label>Wrong</label><input type="number" min="0" class="ms-w" value="${n(s.wrong)||""}" placeholder="0"></div>
-        <div class="fld"><label class="ms-tlbl">Time (${lim?lim+"m":"min"})</label><input type="number" min="0" step="0.1" class="ms-t" value="${n(s.time_min)||""}" placeholder="${lim||"0"}"></div>
-      </div>
-    </div>`;
-  }).join("")}
-  </div>
-  <div class="row">
-    <button type="button" class="btn" id="m_go">${shown?"Apply Edits & Analyse":"Analyse Manual Entry"}</button>
-    ${shown?`<button type="button" class="btn g" id="m_cancel">Cancel Edit</button>`:""}
-  </div>`;
-}
-
-function readManualForm(k){
-  const spec=secSpec(k);
-  const pos=spec.pos,neg=spec.neg;
-  const rows=[...document.querySelectorAll("#m_secs .sec-edit")];
-  const sections=rows.map(r=>{
-    const name=r.querySelector(".ms-name").value;
-    const qual=r.querySelector(".ms-qual").value==="1";
-    const tq=Math.max(1,n(r.querySelector(".ms-tq").value));
-    const c=Math.max(0,n(r.querySelector(".ms-c").value));
-    const w=Math.max(0,n(r.querySelector(".ms-w").value));
-    const t=Math.max(0,n(r.querySelector(".ms-t").value));
-    const a=c+w;
-    const un=Math.max(0,tq-a);
-    const sc=+(c*pos-w*neg).toFixed(2);
-    const mx=tq*pos;
-    return Object.assign({name,total_q:tq,attempted:a,correct:c,wrong:w,unattempted:un,score:sc,max_score:mx,time_min:t},qual?{qualifying:true}:{});
+// ---------- calculation ----------
+function calc(d,k){
+  const t2=tierOf(d,k)==="tier2";
+  const pos=n(d.marks_per_correct)||(t2?3:2);
+  const neg=d.negative_marks==null?(t2?1:.5):n(d.negative_marks);
+  const S=(d.sections||[]).map(s=>{
+    const c=n(s.correct),w=n(s.wrong),a=n(s.attempted)||c+w,tq=n(s.total_q)||a,t=n(s.time_min);
+    const sc=s.score!=null?n(s.score):c*pos-w*neg,mx=n(s.max_score)||tq*pos;
+    return{name:s.name,key:nm(s.name),qual:isQual(s),tq,a,c,w,un:Math.max(tq-a,0),sc,mx,
+      pct:mx?sc/mx*100:0,acc:a?c/a*100:0,lost:w*neg,t,tpq:a&&t?t*60/a:0};
   });
-  const merit=sections.filter(s=>!isQual(s));
-  const pool=merit.length?merit:sections;
-  const total_score=+pool.reduce((a,s)=>a+s.score,0).toFixed(2);
-  const max_score=pool.reduce((a,s)=>a+s.max_score,0);
-  const time_taken_min=+sections.reduce((a,s)=>a+s.time_min,0).toFixed(1);
-  const pctRaw=$("#m_pct").value.trim();
-  const rkRaw=$("#m_rank").value.trim();
-  const base=shown?{...shown}:{};
-  const allowed=k==="sectional"?(spec.secs[0]?.[3]||15):T[k].time;
-  return Object.assign(base,{
-    type:k,
-    tier:k==="sectional"?secTier:undefined,
-    mock_name:$("#m_name").value.trim()||(k==="sectional"?`${secTier==="tier2"?"Tier 2":"Tier 1"} · ${sections[0]?.name||"Sectional"}`:T[k].label),
-    platform:$("#m_plat").value.trim(),
-    date:$("#m_date").value||todayStr(),
-    marks_per_correct:pos,
-    negative_marks:neg,
-    total_score,
-    max_score,
-    rank:rkRaw===""?null:n(rkRaw),
-    total_students:base.total_students??null,
-    percentile:pctRaw===""?null:n(pctRaw),
-    time_taken_min,
-    time_allowed_min:allowed,
+  const m=S.filter(s=>!s.qual),pool=m.length?m:S,sum=(k)=>pool.reduce((x,s)=>x+s[k],0);
+  const O={sc:sum("sc"),mx:sum("mx"),a:sum("a"),c:sum("c"),w:sum("w"),tq:sum("tq"),lost:sum("lost"),
+    t:n(d.time_taken_min)||S.reduce((x,s)=>x+s.t,0)};
+  O.acc=O.a?O.c/O.a*100:0;
+  return{S,O};
+}
+
+// ---------- shared UI pieces ----------
+const pills=(opts,active,attr)=>`<div class="pills">${opts.map(([v,l,c])=>{const on=v==active;return`<button class="pill${on?" on":""}"${c?` style="${on?`background:${c};border-color:${c};color:#fff`:`border-color:${c}`}"`:""} data-${attr}="${v}">${l}</button>`}).join("")}</div>`;
+const statGrid=s=>`<div class="st"><span><b class="g">${f(s.c,0)}</b>Right</span><span><b class="r">${f(s.w,0)}</b>Wrong</span><span><b>${f(s.un,0)}</b>Skipped</span><span><b class="${s.acc?(s.acc>=85?"g":s.acc>=70?"y":"r"):""}">${f(s.acc,0)}%</b>Accuracy</span><span><b>${s.t?f(s.t)+"m":"–"}</b>${s.tpq?f(s.tpq,0)+"s/q":"time"}</span></div>`;
+const secCard=(s,suffix="")=>`<div class="sec" style="border-left:4px solid ${COL[nm(s.name)]||"var(--ln)"}"><div class="t"><b>${esc(s.name)}${s.qual?'<span class="badge">Qualifying</span>':""}</b><b>${f(s.sc)}/${f(s.mx)}${suffix}</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,s.pct))}%;background:${s.qual?"var(--mu)":band(s.pct)}"></i></div>${statGrid(s)}</div>`;
+
+function chart(vals,labels,mx){
+  const W=600,H=170,N=vals.length;
+  const x=i=>N>1?36+i*(W-56)/(N-1):W/2,y=v=>H-24-Math.max(0,Math.min(mx,v))/mx*(H-44);
+  const grid=[0,mx].map(g=>`<line x1="30" x2="${W-8}" y1="${y(g)}" y2="${y(g)}" stroke="var(--ln)"/><text x="0" y="${y(g)+4}" font-size="10" fill="var(--mu)">${f(g,0)}</text>`).join("");
+  const step=Math.ceil(N/7);
+  const xl=labels.map((l,i)=>i%step&&i!==N-1?"":`<text x="${x(i)}" y="${H-6}" font-size="10" text-anchor="middle" fill="var(--mu)">${esc(l)}</text>`).join("");
+  const pts=vals.map((v,i)=>x(i)+","+y(v)).join(" ");
+  const dots=vals.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="${band(mx?v/mx*100:0)}"/><text x="${x(i)}" y="${y(v)-8}" font-size="10" font-weight="600" text-anchor="middle" fill="var(--tx)">${f(v)}</text>`).join("");
+  return`<div class="scroll"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${Math.max(300,N*46)}px" role="img" aria-label="Score trend">${grid}${xl}<polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${pts}"/>${dots}</svg></div>`;
+}
+
+function logRows(k,list,detail){
+  if(!list.length)return'<div class="empty">Nothing saved here yet.</div>';
+  return list.map(({d,i})=>{
+    const a=calc(d,k),id=k+":"+i;
+    return`<div class="item"><div class="t"><button class="lnk" data-view="${id}">${esc(d.mock_name||"Untitled")}</button><b style="color:${band(a.O.mx?a.O.sc/a.O.mx*100:0)}">${f(a.O.sc)}/${f(a.O.mx)}</b></div>
+    <div class="m">${esc(d.date||"")}${d.percentile!=null?" · "+f(n(d.percentile),1)+" percentile":""}</div>${d.note?`<div class="note">${esc(d.note)}</div>`:""}
+    ${detail&&a.S[0]?statGrid(a.S[0]):""}
+    <div class="acts"><button class="lnk" data-view="${id}">View</button><button class="lnk" data-edit="${id}">Edit</button>${pend===id?`<button class="lnk x" data-del="${id}">Confirm delete</button><button class="lnk mu" data-cdel="1">Cancel</button>`:`<button class="lnk x" data-askdel="${id}">Delete</button>`}</div></div>`;
+  }).join("");
+}
+
+// ---------- prompt / forms ----------
+const tpl=k=>{
+  const sp=spec(k);
+  return JSON.stringify({type:k,tier:k==="sectional"?st:undefined,mock_name:"",date:"YYYY-MM-DD",percentile:null,marks_per_correct:sp.pos,negative_marks:sp.neg,time_taken_min:0,
+    sections:sp.secs.map(s=>({name:s[0],total_q:s[1],attempted:0,correct:0,wrong:0,unattempted:0,score:0,max_score:s[2],time_min:0,...(s[4]?{qualifying:true}:{})}))},null,1);
+};
+const promptFor=k=>`You are a data-extraction assistant. I am attaching screenshots of my SSC CGL ${spec(k).label} result (scorecard and section table).
+
+Return ONE JSON object that follows the template below exactly.
+
+Rules:
+1. Output ONLY valid JSON. No markdown fences, no explanation.
+2. Copy numbers exactly as shown. If a value is not visible use null, except plain arithmetic: attempted = correct + wrong, unattempted = total_q - attempted.
+3. Times in minutes (convert mm:ss to decimals). "date" is YYYY-MM-DD, "percentile" is 0 to 100, "negative_marks" is a positive number.
+4. Keep section names as shown. For Computer Knowledge set "qualifying": true.
+5. No topic-wise or question-wise data.
+
+Template:
+${tpl(k)}`;
+
+function buildForm(k,seed){
+  const sp=spec(k);
+  const secs=seed?seed.sections:sp.secs.map(s=>({name:s[0],total_q:s[1],qualifying:!!s[4]}));
+  const d=seed||{};
+  return`<div class="grid"><div><label>Mock name</label><input type="text" id="m_name" placeholder="e.g. Testbook Mock 8" value="${esc(d.mock_name||"")}"></div>
+  <div><label>Date</label><input type="date" id="m_date" value="${/^\d{4}-\d\d-\d\d$/.test(d.date||"")?d.date:today()}"></div></div>
+  <div style="margin-bottom:4px"><label>Percentile (optional)</label><input type="number" step="0.01" min="0" max="100" id="m_pct" value="${d.percentile!=null?esc(d.percentile):""}"></div>
+  <div class="live" id="live"></div>
+  ${secs.map((s,i)=>{const b=budget(s.name,tierOf(d.sections?d:{tier:k==="sectional"?st:undefined},k));return`
+  <div class="sec" data-name="${esc(s.name)}" data-tq="${n(s.total_q)||25}" data-q="${isQual(s)?1:0}">
+    <div class="t"><b>${esc(s.name)}${isQual(s)?'<span class="badge">Qualifying</span>':""}</b><span class="mu" id="sc${i}"></span></div>
+    <div class="m" style="margin-bottom:8px">${n(s.total_q)||25} questions${b?" · "+b+" min":""}</div>
+    <div class="grid3"><div><label>Right</label><input type="number" inputmode="numeric" min="0" class="c" value="${n(s.correct)||""}"></div>
+    <div><label>Wrong</label><input type="number" inputmode="numeric" min="0" class="w" value="${n(s.wrong)||""}"></div>
+    <div><label>Time (min)</label><input type="number" inputmode="decimal" min="0" step="0.1" class="t" value="${n(s.time_min)||""}"></div></div>
+  </div>`}).join("")}
+  <div class="row"><button class="btn" id="m_go">${editIdx!=null?"Update preview":"Analyse"}</button>${editIdx!=null?'<button class="btn g" data-new="1">Cancel</button>':""}</div>`;
+}
+
+function readForm(k){
+  const sp=spec(k);
+  const sections=[...document.querySelectorAll("#view .sec[data-name]")].map(r=>{
+    const tq=n(r.dataset.tq),c=n(r.querySelector(".c").value),w=n(r.querySelector(".w").value),t=n(r.querySelector(".t").value);
+    return Object.assign({name:r.dataset.name,total_q:tq,attempted:c+w,correct:c,wrong:w,unattempted:Math.max(tq-c-w,0),score:+(c*sp.pos-w*sp.neg).toFixed(2),max_score:tq*sp.pos,time_min:t},r.dataset.q==="1"?{qualifying:true}:{});
+  });
+  const pool=sections.filter(s=>!isQual(s)),P=pool.length?pool:sections,pr=$("#m_pct").value.trim();
+  return Object.assign({},shown||{},{
+    type:k,tier:k==="sectional"?st:undefined,
+    mock_name:$("#m_name").value.trim()||sp.label,
+    date:$("#m_date").value||today(),
+    marks_per_correct:sp.pos,negative_marks:sp.neg,
+    total_score:+P.reduce((a,s)=>a+s.score,0).toFixed(2),max_score:P.reduce((a,s)=>a+s.max_score,0),
+    percentile:pr===""?null:n(pr),
+    note:$("#nt")?$("#nt").value.trim():((shown&&shown.note)||""),
+    time_taken_min:+sections.reduce((a,s)=>a+s.time_min,0).toFixed(1),
     sections
   });
 }
 
-function page(){
-  const k=cur;
-  if(k=="overall")return overall();
-  const v=$("#view");
-  v.onclick=null;
-
-  const tierSwitcher=k==="sectional"?`
-    <div class="tier-bar">
-      <div class="pills">
-        <button type="button" class="btn ${secTier==="tier1"?"":"g"}" data-st="tier1">Tier 1 Sectional (+2 / −0.5)</button>
-        <button type="button" class="btn ${secTier==="tier2"?"":"g"}" data-st="tier2">Tier 2 Sectional (+3 / −1)</button>
-      </div>
-      <span class="mu" style="font-size:12px">${secTier==="tier2"?"30/45/25/20 Qs · 30–40m":"25 Qs · 50 Marks · 15m"}</span>
-    </div>`:"";
-
-  const isEditing=shown!=null;
-  v.innerHTML=`
-  ${tierSwitcher}
-  <div class="pills">
-    <button type="button" class="btn ${inputMode==="ai"?"":"g"}" data-mode="ai">AI Screenshot JSON</button>
-    <button type="button" class="btn ${inputMode==="manual"?"":"g"}" data-mode="manual">${isEditing&&inputMode==="manual"?"Editing Attempt":"Quick Manual Entry"}</button>
-  </div>
-  ${inputMode==="ai"?`
-    <div class="box"><details><summary>Step 1: Copy the AI prompt for ${k==="sectional"?(secTier==="tier2"?"Tier 2 Sectional":"Tier 1 Sectional"):T[k].label}</summary>
-    <p class="sub" style="margin-top:8px">Upload your result screenshots (scorecard and section table) to Claude, ChatGPT, or Gemini, then send this prompt.</p>
-    <pre class="pr" id="pr">${esc(promptFor(k))}</pre>
-    <div class="row"><button type="button" class="btn" id="cp">Copy prompt</button></div></details></div>
-    <div class="box"><h2>${isEditing?"Edit / Re-analyse JSON":"Step 2: Paste the JSON"}</h2>
-    <textarea id="js" placeholder="Paste the JSON the AI gave you">${shown?esc(JSON.stringify(shown,null,2)):""}</textarea>
-    <div class="row"><button type="button" class="btn" id="an">Analyse</button><button type="button" class="btn g" id="cl">Clear</button></div><div class="err" id="er"></div></div>
-  `:`
-    <div class="box"><h2>${isEditing?"Edit Attempt Values":"Enter Mock Numbers"}</h2>
-    ${buildManualForm(k,shown)}
-    <div class="err" id="er"></div></div>
-  `}
-  <div id="out"></div>
-  <div class="box"><h2>Saved ${T[k].label} attempts</h2><div id="hi"></div></div>`;
-
-  v.querySelectorAll("[data-st]").forEach(b=>{
-    b.onclick=()=>{
-      secTier=b.dataset.st;
-      secSubIdx=secTier==="tier2"?0:2;
-      editIdx=null;
-      shown=null;
-      canSaveShown=false;
-      page();
-    };
-  });
-
-  v.querySelectorAll("[data-mode]").forEach(b=>{
-    b.onclick=()=>{
-      const nextMode=b.dataset.mode;
-      if(nextMode!==inputMode){
-        inputMode=nextMode;
-        page();
-      }
-    };
-  });
-
-  if(inputMode==="ai"){
-    $("#cp").onclick=()=>{
-      const t=promptFor(k);
-      (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{
-        const r=document.createRange();r.selectNodeContents($("#pr"));const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy");
-      });
-      $("#cp").textContent="Copied";setTimeout(()=>{if($("#cp"))$("#cp").textContent="Copy prompt"},1500);
-    };
-    $("#cl").onclick=()=>{$("#js").value="";$("#out").innerHTML="";$("#er").textContent="";editIdx=null;shown=null;canSaveShown=false;page()};
-    $("#an").onclick=()=>{
-      try{
-        let t=$("#js").value.trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
-        const d=JSON.parse(t);
-        if(!Array.isArray(d.sections)||!d.sections.length)throw new Error("The JSON needs a non-empty sections array.");
-        if(k==="sectional"){
-          const detected=secTierOf(d);
-          d.tier=detected;
-          secTier=detected;
-          const list=secTier==="tier2"?SEC2:SEC1;
-          const idx=list.findIndex(s=>nm(s[0])===nm(d.sections?.[0]?.name));
-          secSubIdx=idx>=0?idx:0;
-        }
-        $("#er").textContent="";
-        shown=d;
-        canSaveShown=true;
-        render(d,true);
-        $("#out").scrollIntoView({behavior:"smooth"});
-      }catch(e){$("#er").textContent="Could not read that JSON: "+e.message}
-    };
-  }else{
-    const updateLive=()=>{
-      const spec=secSpec(k);
-      const pos=spec.pos,neg=spec.neg;
-      document.querySelectorAll("#m_secs .sec-edit").forEach((r,i)=>{
-        const tq=n(r.querySelector(".ms-tq").value)||25;
-        const c=n(r.querySelector(".ms-c").value);
-        const w=n(r.querySelector(".ms-w").value);
-        const el=$("#m_sc_"+i);
-        if(el)el.textContent=`${f(c*pos-w*neg)}/${tq*pos}`;
-      });
-    };
-    $("#m_secs").oninput=updateLive;
-    updateLive();
-
-    if($("#m_subsel")){
-      $("#m_subsel").onchange=e=>{
-        secSubIdx=+e.target.value;
-        const list=secTier==="tier2"?SEC2:SEC1;
-        const s=list[secSubIdx]||list[0];
-        const row=$("#m_secs .sec-edit");
-        row.querySelector(".ms-name").value=s[0];
-        row.querySelector(".ms-qual").value=s[4]?"1":"0";
-        row.querySelector(".ms-lbl").innerHTML=`${esc(s[0])}${s[4]?' <span class="badge">Qualifying</span>':''}`;
-        row.querySelector(".ms-tq").value=s[1];
-        row.querySelector(".ms-c").value="";
-        row.querySelector(".ms-w").value="";
-        const tInp=row.querySelector(".ms-t");
-        tInp.value="";
-        tInp.placeholder=s[3];
-        row.querySelector(".ms-tlbl").textContent=`Time (${s[3]}m)`;
-        if(editIdx==null){shown=null;canSaveShown=false;$("#out").innerHTML="";}
-        $("#er").textContent="";
-        updateLive();
-      };
-    }
-    if($("#m_cancel")){
-      $("#m_cancel").onclick=()=>{editIdx=null;shown=null;canSaveShown=false;page()};
-    }
-    $("#m_go").onclick=()=>{
-      const d=readManualForm(k);
-      for(const s of d.sections){
-        if(s.attempted>s.total_q){$("#er").textContent=`${s.name}: Right + Wrong (${s.attempted}) exceeds Total Q (${s.total_q}).`;return}
-      }
-      $("#er").textContent="";
-      shown=d;
-      canSaveShown=true;
-      render(d,true);
-      $("#out").scrollIntoView({behavior:"smooth"});
-    };
-  }
-  hist();
-  if(shown)render(shown,canSaveShown);
-}
-
-function calc(d,k=cur){
-  const tk=T[k]?k:(d.type&&T[d.type]?d.type:"full");
-  const isSecT2=tk==="sectional"&&secTierOf(d)==="tier2";
-  const defPos=tk==="tier2"||isSecT2?3:2;
-  const defNeg=tk==="tier2"||isSecT2?1:.5;
-  const pos=n(d.marks_per_correct)||defPos;
-  const neg=d.negative_marks==null?defNeg:n(d.negative_marks);
-
-  const S=d.sections.map(s=>{
-    const c=n(s.correct),w=n(s.wrong),a=n(s.attempted)||c+w,tq=n(s.total_q);
-    const un=s.unattempted!=null?n(s.unattempted):Math.max(tq-a,0);
-    const sc=s.score!=null?n(s.score):+(c*pos-w*neg).toFixed(2);
-    const mx=n(s.max_score)||tq*pos;
-    const qual=isQual(s);
-    return{
-      name:s.name,qual,tq:tq||a+un,a,c,w,un,sc,mx,
-      pct:mx?sc/mx*100:0,
-      acc:a?c/a*100:0,
-      att:(tq||a+un)?a/(tq||a+un)*100:0,
-      lost:+(w*neg).toFixed(2),
-      t:n(s.time_min),
-      tpq:a&&s.time_min?n(s.time_min)*60/a:0
-    };
-  });
-  const merit=S.filter(s=>!s.qual);
-  const pool=merit.length?merit:S;
-  const sum=(arr,key)=>arr.reduce((a,s)=>a+s[key],0);
-  const rawTotal=d.total_score!=null?n(d.total_score):null;
-  const calcMeritSc=+sum(pool,"sc").toFixed(2);
-  const calcMeritMx=sum(pool,"mx");
-  const hasQual=S.some(s=>s.qual)&&merit.length>0;
-  const sc=(hasQual&&rawTotal!=null&&n(d.max_score)>calcMeritMx)?calcMeritSc:(rawTotal!=null?rawTotal:calcMeritSc);
-  const mx=(hasQual&&n(d.max_score)>calcMeritMx)?calcMeritMx:(n(d.max_score)||calcMeritMx);
-
-  const defTime=tk==="sectional"?(isSecT2?30:15):T[tk].time;
-  const O={
-    sc,mx,
-    a:sum(pool,"a"),
-    c:sum(pool,"c"),
-    w:sum(pool,"w"),
-    un:sum(pool,"un"),
-    tq:sum(pool,"tq"),
-    lost:+sum(pool,"lost").toFixed(2),
-    t:n(d.time_taken_min)||sum(S,"t"),
-    ta:n(d.time_allowed_min)||defTime
-  };
-  O.acc=O.a?O.c/O.a*100:0;
-  O.pct=O.mx?O.sc/O.mx*100:0;
-  O.att=O.tq?O.a/O.tq*100:0;
-  return{S,O,neg,pos,qualSecs:S.filter(s=>s.qual)};
-}
-
-function budgetPrefix(k,d){
-  if(k==="sectional")return secTierOf(d)==="tier2"?"sectional_t2":"sectional_t1";
-  return k;
-}
-
-function insights({S,O,qualSecs},k=cur,d={}){
-  const cfg=ldCfg();
-  const merit=S.filter(s=>!s.qual);
-  const bPref=budgetPrefix(k,d);
-  const L=[];
+// ---------- result ----------
+function notes({S,O},k,d){
+  const L=[],tier=tierOf(d,k),merit=S.filter(s=>!s.qual);
   if(merit.length>1){
     const b=[...merit].sort((x,y)=>y.pct-x.pct);
-    L.push(`<span class="g">Strongest:</span> ${esc(b[0].name)} (${f(b[0].sc)}/${f(b[0].mx)} marks). <span class="r">Weakest:</span> ${esc(b.at(-1).name)} (${f(b.at(-1).sc)}/${f(b.at(-1).mx)} marks).`);
+    L.push(`<span class="g">Strongest:</span> ${esc(nm(b[0].name))} · <span class="r">Weakest:</span> ${esc(nm(b.at(-1).name))}`);
   }
-  qualSecs.forEach(q=>{
-    if(q.sc<18)L.push(`<span class="r">Qualifying Alert (${esc(q.name)}):</span> scored ${f(q.sc)}/${f(q.mx)} (below 18 UR floor). Even a 350+ merit score fails if CKT isn't cleared.`);
-    else if(q.sc<24)L.push(`<span class="y">${esc(q.name)}:</span> ${f(q.sc)}/${f(q.mx)} clears standard UR (18), but is below the 24-mark CPT cut-off for CSS/MEA/Inspector posts.`);
-    else L.push(`<span class="g">${esc(q.name)}:</span> ${f(q.sc)}/${f(q.mx)} safely clears both UR (18) and CPT (24) qualifying gates.`);
+  const FL=m=>`UR ${f(m*.3)} · OBC/EWS ${f(m*.25)} · Others ${f(m*.2)}`;
+  const gate=(lb,sc,m)=>{const c=sc>=m*.3?"g":sc>=m*.2?"y":"r";L.push(`<span class="${c}">${esc(lb)}: ${f(sc)}/${f(m)}</span> ${c==="g"?"clears every category floor":"is under the UR floor"} (${FL(m)}).`)};
+  if(k==="tier2")[["Section I (Maths + Reasoning)",["Maths","Reasoning"]],["Section II (English + GA)",["English","General Awareness"]]].forEach(([lb,ks])=>{
+    const p=S.filter(s=>ks.includes(s.key));if(p.length===2)gate(lb,p[0].sc+p[1].sc,p[0].mx+p[1].mx);
   });
-  if(O.lost>0)L.push(`You lost <b>${f(O.lost)}</b> marks to wrong answers. ${O.lost>O.sc*.15?"That is heavy negative leakage—skip unless you eliminate at least two options.":"Negative leakage is within a healthy range."}`);
+  S.filter(s=>s.qual).forEach(q=>gate(q.name,q.sc,q.mx));
   merit.forEach(s=>{
-    const bKey=bPref+":"+nm(s.name);
-    const budget=cfg.budgets[bKey];
-    if(budget&&s.t>budget+1.5)L.push(`<span class="r">Time drain in ${esc(s.name)}:</span> took ${f(s.t)}m against your ${budget}m sectional limit (${f(s.tpq,0)}s/q).`);
-    if(s.a&&s.acc<70)L.push(`<span class="r">${esc(s.name)}:</span> accuracy is ${f(s.acc,0)}% (${s.c}/${s.a} right), costing ${f(s.lost)} marks. Slow down and verify before marking.`);
-    else if(s.a&&s.acc>=85&&s.att<75)L.push(`<span class="y">${esc(s.name)}:</span> high accuracy (${f(s.acc,0)}%), but you attempted only ${s.a}/${s.tq} questions. Push attempt rate.`);
+    const b=budget(s.name,tier);
+    if(b&&s.t>b+.5)L.push(`<span class="r">${esc(nm(s.name))}:</span> took ${f(s.t)}m, the locked timer is ${b}m.`);
+    if(s.a&&s.acc<70)L.push(`<span class="r">${esc(nm(s.name))}:</span> accuracy ${f(s.acc,0)}%, lost ${f(s.lost)} marks to wrong answers.`);
   });
-  if(O.ta&&O.t){
-    const r=O.t/O.ta;
-    L.push(r>1?`<span class="r">Time overrun:</span> ${f(O.t)} min used vs ${f(O.ta)} min allowed.`:r<.85?`Finished with ${f(O.ta-O.t)} min spare—use that buffer to revisit marked-for-review questions.`:`Time pacing is well balanced (${f(O.t)} of ${f(O.ta)} min).`);
-  }
-  if(O.un>O.tq*.2)L.push(`${O.un} questions left unattempted. Separate genuinely unknown facts from questions you simply ran out of time to reach.`);
-  return L;
+  if(O.lost>O.sc*.15&&O.lost>0)L.push(`Negative marking cost ${f(O.lost)} marks. Skip when you cannot eliminate two options.`);
+  return L.slice(0,7);
 }
 
-function secAvgMap(k,d={}){
-  const h=ld(k).filter(item=>k!=="sectional"||secTierOf(item)===secTierOf(d));
-  const M={};
-  h.forEach(item=>calc(item,k).S.forEach(s=>(M[nm(s.name)]=M[nm(s.name)]||[]).push(s.sc)));
-  const out={};
-  Object.entries(M).forEach(([name,arr])=>{out[name]=arr.reduce((a,b)=>a+b,0)/arr.length});
-  return out;
-}
-
-function secCards(S,k=cur,d={}){
-  const cfg=ldCfg(),avgs=secAvgMap(k,d),bPref=budgetPrefix(k,d);
-  return S.map(s=>{
-    const sub=nm(s.name);
-    const budget=cfg.budgets[bPref+":"+sub];
-    const avg=avgs[sub];
-    const diff=avg!=null?s.sc-avg:null;
-    let qualTag="";
-    if(s.qual){
-      qualTag=s.sc>=24?'<span class="badge ok">CPT Qualified (≥24)</span>':s.sc>=18?'<span class="badge ok">UR Qualified (≥18)</span>':'<span class="badge bad">Below Qualifying (&lt;18)</span>';
-    }
-    let timePart="";
-    if(s.t){
-      timePart=` · ${f(s.t)}m (${f(s.tpq,0)}s/q)`;
-      if(budget){
-        const td=s.t-budget;
-        timePart+=td>1?` <span class="r">(+${f(td)}m vs ${budget}m)</span>`:td<-1?` <span class="g">(${f(td)}m vs ${budget}m)</span>`:` <span class="mu">(on ${budget}m limit)</span>`;
-      }
-    }
-    const avgPart=(diff!=null&&Math.abs(diff)>=0.5)?` · <span class="${diff>=0?"g":"r"}">${diff>=0?"+":"−"}${f(Math.abs(diff))} vs avg</span>`:"";
-    return `<div class="sc">
-      <div class="t"><span>${esc(s.name)}${qualTag}</span><span>${f(s.sc)}/${f(s.mx)}${s.qual?" (Qualifying)":""}</span></div>
-      <div class="bar"><i style="width:${Math.max(0,Math.min(100,s.pct))}%;${s.qual?"background:var(--mu)":""}"></i></div>
-      <div class="m"><span class="g">${s.c} right</span> · <span class="r">${s.w} wrong</span> · ${s.un} skipped · ${f(s.acc,0)}% acc${avgPart}</div>
-      <div class="m">${s.c} of ${s.a} attempted were right${timePart}</div>
-    </div>`;
-  }).join("");
-}
-
-function openFormEditor(d){
-  shown=d;
-  if(cur==="sectional"){
-    secTier=secTierOf(d);
-    const list=secTier==="tier2"?SEC2:SEC1;
-    const idx=list.findIndex(s=>nm(s[0])===nm(d.sections?.[0]?.name));
-    secSubIdx=idx>=0?idx:0;
-  }
-  inputMode="manual";
-  page();
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-function render(d,canSave){
-  const A=calc(d,cur),{S,O}=A,L=insights(A,cur,d);
-  const tierBadge=cur==="sectional"
-    ?(secTierOf(d)==="tier2"?'<span class="badge t2">Tier 2 (+3/−1)</span>':'<span class="badge t1">Tier 1 (+2/−0.5)</span>')
-    :"";
-  const kp=[
-    [`${f(O.sc)}/${f(O.mx)}`,S[0]?.qual?"Qualifying Score":"Merit Score"],
-    [`${O.c}/${O.a} (${f(O.acc,0)}%)`,"Accuracy"],
-    [`${O.a}/${O.tq}`,"Attempted"],
-    ["−"+f(O.lost),"Negative Marks"]
-  ];
-  if(O.t)kp.push([f(O.t)+" min","Time Taken"]);
-  if(d.rank)kp.push([d.rank+(d.total_students?"/"+d.total_students:""),"Rank"]);
+function render(d,can){
+  const k=cur,A=calc(d,k),{S,O}=A,L=notes(A,k,d);
+  const kp=[[tint(f(O.acc,0)+"%",O.acc>=85?"var(--ok)":O.acc>=70?"var(--wn)":"var(--bad)"),"Accuracy ("+O.c+"/"+O.a+")"],[O.a+"/"+O.tq,"Attempted"],[tint("−"+f(O.lost),O.lost?"var(--bad)":"var(--mu)"),"Negative marks"]];
+  if(O.t)kp.push([f(O.t)+" min","Time"]);
   if(d.percentile!=null)kp.push([f(n(d.percentile),1)+"%","Percentile"]);
-
-  const err=d.errors||{silly:0,concept:0,guess:0,time:0};
-  const errBox=`<div class="box"><h2>Post-mock error audit &amp; notes</h2>
-    <p class="sub" style="margin:0 0 8px">Tag why marks were lost (${O.w} wrong, ${O.un} skipped) so patterns show up over time.</p>
-    <div class="err-tags">
-      <div class="fld"><label>Silly / Calc</label><input type="number" min="0" id="er_silly" value="${n(err.silly)}"></div>
-      <div class="fld"><label>Concept Gap</label><input type="number" min="0" id="er_concept" value="${n(err.concept)}"></div>
-      <div class="fld"><label>Blind Guess</label><input type="number" min="0" id="er_guess" value="${n(err.guess)}"></div>
-      <div class="fld"><label>Time Pressure</label><input type="number" min="0" id="er_time" value="${n(err.time)}"></div>
-    </div>
-    <div class="fld" style="margin-top:10px"><label>Key takeaway / revision note</label><input type="text" id="er_note" placeholder="e.g. Spent 6 mins stuck on 2 Mensuration Qs; revise vocab idioms" value="${esc(d.note||"")}"></div>
-    ${!canSave&&editIdx!=null?`<div class="row"><button type="button" class="btn sm" id="sv_notes">Save notes to attempt</button></div>`:""}
-  </div>`;
-
   $("#out").innerHTML=`
-  <div class="box">
-    <div class="out-hd">
-      <h2>${esc(d.mock_name||T[cur].label)}${tierBadge}${d.platform?" · "+esc(d.platform):""}${d.date&&d.date!="YYYY-MM-DD"?" · "+esc(d.date):""}</h2>
-      ${inputMode==="ai"?`<button type="button" class="btn g sm" id="ed_parsed">Edit values in form</button>`:""}
-    </div>
-    <div class="kp">${kp.map(k=>`<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join("")}</div>
-  </div>
-  <div class="box"><h2>Section breakdown</h2>${secCards(S,cur,d)}</div>
-  <div class="box"><h2>Actionable diagnostics</h2><ul class="in">${L.map(x=>`<li>${x}</li>`).join("")||"<li>Not enough data for insights.</li>"}</ul></div>
-  ${errBox}
-  ${trend(d)}
-  ${canSave?`<div class="row"><button type="button" class="btn" id="sv">${editIdx!=null?"Save updated attempt":"Save this attempt"}</button>${inputMode==="ai"?`<button type="button" class="btn g" id="ed_parsed2">Edit values in form</button>`:""}</div><div id="sv_msg"></div>`:""}`;
-
-  const collectMeta=target=>{
-    if($("#er_silly")){
-      target.errors={
-        silly:n($("#er_silly").value),
-        concept:n($("#er_concept").value),
-        guess:n($("#er_guess").value),
-        time:n($("#er_time").value)
-      };
-      target.note=$("#er_note").value.trim();
-    }
+  <h2>${esc(d.mock_name||spec(k).label)}${d.date&&d.date!=="YYYY-MM-DD"?" · "+esc(d.date):""}</h2>
+  <div class="card"><div class="big" style="color:${band(O.mx?O.sc/O.mx*100:0)}">${f(O.sc)}<span class="mu" style="font-size:20px;font-weight:600">/${f(O.mx)}</span></div>
+  <div class="kp">${kp.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div></div>
+  ${can?`<div class="row"><button class="btn sv">${editIdx!=null?"Save changes":"Save attempt"}</button></div>`:""}
+  <h2>${S.length>1?"Sections":"Details"}</h2>${S.map(s=>secCard(s)).join("")}${LEG}
+  ${L.length?`<h2>Notes</h2><ul class="in">${L.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
+  <h2>My analysis</h2><textarea id="nt" placeholder="What went well, what went wrong, what to revise next...">${esc(d.note||"")}</textarea>
+  <div class="row">${can?`<button class="btn sv">${editIdx!=null?"Save changes":"Save attempt"}</button>`:`<button class="btn" id="svn">Save analysis</button><button class="btn g" data-edit="${k}:${editIdx}">Edit scores</button><button class="btn g" data-new="1">New entry</button>`}</div><div id="sv_msg"></div>`;
+  if(!can)$("#svn").onclick=()=>{
+    const h=ld(k);if(!h[editIdx])return;
+    h[editIdx].note=$("#nt").value.trim();shown=h[editIdx];
+    if(sv(k,h)){$("#sv_msg").innerHTML='<div class="ok">Analysis saved.</div>';list()}
+    else $("#sv_msg").innerHTML='<div class="err">Browser storage is unavailable, could not save.</div>';
   };
-
-  if($("#ed_parsed"))$("#ed_parsed").onclick=()=>{collectMeta(d);openFormEditor(d)};
-  if($("#ed_parsed2"))$("#ed_parsed2").onclick=()=>{collectMeta(d);openFormEditor(d)};
-
-  if($("#sv_notes")){
-    $("#sv_notes").onclick=()=>{
-      const h=ld(cur);
-      if(h[editIdx]){
-        collectMeta(h[editIdx]);
-        sv(cur,h);
-        shown=h[editIdx];
-        $("#sv_notes").textContent="Notes saved";
-        setTimeout(()=>{if($("#sv_notes"))$("#sv_notes").textContent="Save notes to attempt"},1500);
-      }
-    };
-  }
-
-  if(canSave){
-    $("#sv").onclick=()=>{
-      const h=ld(cur);
-      const item={...d,_t:d._t||Date.now()};
-      if(cur==="sectional")item.tier=secTierOf(item);
-      collectMeta(item);
-      if(editIdx!=null&&h[editIdx]){
-        h[editIdx]=item;
-        if(sv(cur,h)){editIdx=null;canSaveShown=false;hist();$("#sv").textContent="Updated";$("#sv").disabled=true;$("#sv_msg").innerHTML=`<div class="okmsg">Attempt updated.</div>`}
-        return;
-      }
-      const dupIdx=h.findIndex(x=>(x.mock_name||"").toLowerCase()===(item.mock_name||"").toLowerCase()&&x.date===item.date);
-      if(dupIdx!==-1&&!$("#sv").dataset.force){
-        $("#sv").dataset.force="1";
-        $("#sv").textContent="Save anyway (duplicate name/date)";
-        $("#sv_msg").innerHTML=`<div class="err">An attempt named "${esc(item.mock_name)}" on ${esc(item.date)} already exists. Click again to save a duplicate.</div>`;
-        return;
-      }
-      h.push(item);
-      if(sv(cur,h)){canSaveShown=false;hist();$("#sv").textContent="Saved";$("#sv").disabled=true;$("#sv_msg").innerHTML=""}
-      else $("#er").textContent="Browser storage is unavailable, so this could not be saved.";
-    };
-  }
+  if(can)document.querySelectorAll(".sv").forEach(b=>b.onclick=()=>{
+    const h=ld(k),item={...d,_t:d._t||Date.now(),note:$("#nt").value.trim()};
+    if(k==="sectional")item.tier=secTierOf(item);
+    let idx;
+    if(editIdx!=null&&h[editIdx]){h[editIdx]=item;idx=editIdx}else{h.push(item);idx=h.length-1}
+    if(sv(k,h)){open(k+":"+idx,false);$("#sv_msg").innerHTML='<div class="ok">Saved. You can keep editing your analysis here.</div>'}
+    else $("#sv_msg").innerHTML='<div class="err">Browser storage is unavailable, could not save.</div>';
+  });
 }
 
-function trend(d){
-  const activeSt=cur==="sectional"?secTierOf(d||{}):null;
-  const h=ld(cur).filter(x=>!activeSt||secTierOf(x)===activeSt);
-  if(h.length<2)return"";
-  const cfg=ldCfg();
-  const items=h.map(x=>({d:x,a:calc(x,cur)}));
-  const tgt=cur==="sectional"?(activeSt==="tier2"?cfg.targets.sectional_t2:cfg.targets.sectional_t1):cfg.targets[cur];
-  const mxv=Math.max(...items.map(x=>x.a.O.mx),tgt||0,1);
-  const title=cur==="sectional"?`Your ${activeSt==="tier2"?"Tier 2":"Tier 1"} Sectional trend`:`Your ${T[cur].label} trend`;
-  return `<div class="box"><h2>${title}</h2>${buildChart(items,{mode:"raw",mx:mxv,target:tgt,id:"tab_ch"})}</div>`;
+// ---------- tab page (log a mock) ----------
+function secFilter(){return ld("sectional").map((d,i)=>({d,i})).filter(r=>secTierOf(r.d)===st&&nm(r.d.sections?.[0]?.name)===nm(spec("sectional").secs[0][0]))}
+function list(){
+  const el=$("#hi");if(!el)return;
+  const k=cur,items=k==="sectional"?secFilter():ld(k).map((d,i)=>({d,i}));
+  el.innerHTML=logRows(k,items.slice().reverse(),k==="sectional");
 }
 
-function hist(){
-  const h=ld(cur),el=$("#hi");if(!el)return;
-  el.innerHTML=h.length?h.map((x,i)=>{
-    const a=calc(x,cur);
-    const isDel=pendingDel===cur+":"+i;
-    const tBadge=cur==="sectional"
-      ?(secTierOf(x)==="tier2"?'<span class="badge t2">T2</span>':'<span class="badge t1">T1</span>')
-      :"";
-    return `<div class="hist">
-      <button type="button" class="lnk" data-o="${i}">${esc(x.mock_name||"Untitled")}${tBadge} · <b>${f(a.O.sc)}/${f(a.O.mx)}</b>${x.percentile!=null?" · "+f(n(x.percentile),0)+"%ile":""} <span class="mu">(${esc(x.date||"")})</span></button>
-      <div class="hist-acts">
-        <button type="button" class="lnk sm" data-ed="${i}">Edit</button>
-        ${isDel?`<button type="button" class="lnk x" data-d="${i}">Confirm?</button><button type="button" class="lnk sm mu" data-canceldel="1">No</button>`:`<button type="button" class="lnk x" data-askd="${i}">Delete</button>`}
-      </div>
-    </div>`;
-  }).join(""):'<span class="sub">Nothing saved yet. Analyse a mock above and press Save.</span>';
-
-  el.onclick=e=>{
-    const d=e.target.dataset;
-    if(d.o!=null){
-      editIdx=+d.o;shown=ld(cur)[editIdx];canSaveShown=false;pendingDel=null;
-      if(cur==="sectional")secTier=secTierOf(shown);
-      if(inputMode==="ai"&&$("#js"))$("#js").value=JSON.stringify(shown,null,2);
-      render(shown,false);$("#out").scrollIntoView({behavior:"smooth"});
-    }
-    if(d.ed!=null){
-      editIdx=+d.ed;shown=ld(cur)[editIdx];canSaveShown=true;pendingDel=null;
-      openFormEditor(shown);
-    }
-    if(d.askd!=null){pendingDel=cur+":"+d.askd;hist()}
-    if(d.canceldel!=null){pendingDel=null;hist()}
-    if(d.d!=null){
-      h.splice(+d.d,1);sv(cur,h);pendingDel=null;
-      if(editIdx===+d.d){editIdx=null;shown=null;canSaveShown=false;$("#out").innerHTML=""}
-      hist();
-    }
-  };
-}
-
-const key=d=>/^\d{4}-\d\d-\d\d$/.test(d.date||"")?Date.parse(d.date):(d._t||0);
-const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
-const dl=v=>`<span class="${v>=0?"g":"r"}">${v>=0?"+":"−"}${f(Math.abs(v),1)}</span>`;
-const ALL=["full","sectional","tier2"];
-
-function buildChart(items,{mode,mx,target,id}){
-  const W=620,H=185,N=items.length;
-  const xs=i=>N>1?44+i*(W-74)/(N-1):W/2;
-  const ys=v=>H-26-Math.max(0,Math.min(mx,v))/mx*(H-48);
-  const scores=items.map(it=>mode==="pct"?it.a.O.pct:it.a.O.sc);
-  const hasPct=items.some(it=>it.d.percentile!=null);
-  const pctY=p=>H-26-Math.max(0,Math.min(100,p))/100*(H-48);
-
-  let pctLine="",pctDots="";
-  if(hasPct){
-    const pts=[];
-    items.forEach((it,i)=>{
-      if(it.d.percentile!=null){
-        const px=xs(i),py=pctY(n(it.d.percentile));
-        pts.push(px+","+py);
-        pctDots+=`<circle cx="${px}" cy="${py}" r="3.5" fill="var(--pc)" data-idx="${i}" style="cursor:pointer"/>`;
-      }
-    });
-    if(pts.length>1)pctLine=`<polyline fill="none" stroke="var(--pc)" stroke-width="2" stroke-dasharray="4 3" points="${pts.join(" ")}"/>`;
+function logPage(){
+  const k=cur,L=st==="tier2"?SEC2:SEC1,viewing=shown&&!canSave;
+  let h="";
+  if(k==="sectional")h+=pills([["tier1","Tier 1"],["tier2","Tier 2"]],st,"st")+pills(L.map((s,i)=>[i,nm(s[0]),COL[nm(s[0])]]),si,"si");
+  h+=`<p class="m">${esc(spec(k).info)}</p>`;
+  if(!viewing){
+    h+=pills([["manual","Manual entry"],["ai","Paste AI JSON"]],mode,"mode");
+    h+=mode==="ai"
+      ?`<details style="margin:0 0 12px"><summary>Copy the AI prompt</summary><p class="m">Send this with your result screenshots to Claude, ChatGPT or Gemini.</p><pre id="pr">${esc(promptFor(k))}</pre><div class="row"><button class="btn g" id="cp">Copy prompt</button></div></details>
+        <textarea id="js" placeholder="Paste the JSON here">${shown?esc(JSON.stringify(shown,null,2)):""}</textarea>
+        <div class="row"><button class="btn" id="an">Analyse</button></div>`
+      :buildForm(k,editIdx!=null?shown:null);
+    h+='<div class="err" id="er"></div>';
   }
+  h+=`<div id="out"></div><h2>Saved${k==="sectional"?" · "+nm(spec(k).secs[0][0]):""}</h2><div id="hi"></div>`;
+  $("#view").innerHTML=h;
 
-  let tgtLine="";
-  if(target&&mode==="raw"&&target<=mx){
-    const ty=ys(target);
-    tgtLine=`<line x1="38" x2="${W-10}" y1="${ty}" y2="${ty}" stroke="var(--ok)" stroke-dasharray="3 3" stroke-width="1.3"/><text x="${W-12}" y="${ty-4}" font-size="10" text-anchor="end" fill="var(--ok)">Target ${target}</text>`;
-  }
-
-  const grid=[0,mx/2,mx].map(g=>`<line x1="38" x2="${W-10}" y1="${ys(g)}" y2="${ys(g)}" stroke="var(--ln)"/><text x="2" y="${ys(g)+3}" font-size="10" fill="var(--mu)">${f(g,0)}${mode==="pct"?"%":""}</text>`).join("");
-  const xLabels=items.map((it,i)=>{
-    if(N>8&&i%Math.ceil(N/6)!==0&&i!==N-1)return"";
-    const lbl=(it.d.date&&it.d.date!=="YYYY-MM-DD")?it.d.date.slice(5):"#"+(i+1);
-    return `<text x="${xs(i)}" y="${H-6}" font-size="10" text-anchor="middle" fill="var(--mu)">${esc(lbl)}</text>`;
-  }).join("");
-
-  const ptsData=JSON.stringify(items.map(it=>({
-    n:it.d.mock_name||"Untitled",
-    dt:it.d.date||"",
-    pl:it.d.platform||"",
-    sc:`${f(it.a.O.sc)}/${f(it.a.O.mx)} (${f(it.a.O.pct,0)}%)`,
-    ac:`${f(it.a.O.acc,0)}%`,
-    pc:it.d.percentile!=null?f(n(it.d.percentile),1)+"%":"-"
-  })));
-
-  const last=items.at(-1);
-  return `<div class="chart-wrap" data-chart="${id}" data-pts='${esc(ptsData)}'>
-    <div class="legend">
-      <span><i style="background:var(--ac)"></i>${mode==="pct"?"Score %":"Score"}</span>
-      ${hasPct?`<span><i style="background:var(--pc)"></i>Percentile</span>`:""}
-      ${tgtLine?`<span><i style="background:var(--ok)"></i>Target</span>`:""}
-      <span class="mu">(Tap any dot for details)</span>
-    </div>
-    <div class="scroll">
-      <svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:${Math.max(320,N*42)}px" role="img" aria-label="Performance trend">
-        ${grid}${tgtLine}${xLabels}
-        <polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${scores.map((v,i)=>xs(i)+","+ys(v)).join(" ")}"/>
-        ${pctLine}
-        ${scores.map((v,i)=>`<g data-idx="${i}" style="cursor:pointer"><circle cx="${xs(i)}" cy="${ys(v)}" r="4.5" fill="var(--ac)"/><text x="${xs(i)}" y="${ys(v)-8}" font-size="10" font-weight="600" text-anchor="middle" fill="var(--tx)">${f(v,mode==="pct"?0:1)}${mode==="pct"?"%":""}</text></g>`).join("")}
-        ${pctDots}
-      </svg>
-    </div>
-    <div class="tip" id="tip_${id}">
-      <span><b>${esc(last.d.mock_name||"Latest")}</b>${last.d.platform?" · "+esc(last.d.platform):""} <span class="mu">(${esc(last.d.date||"")})</span></span>
-      <span>Score: <b>${f(last.a.O.sc)}/${f(last.a.O.mx)}</b> · Acc: <b>${f(last.a.O.acc,0)}%</b>${last.d.percentile!=null?` · <span class="p"><b>${f(n(last.d.percentile),1)}%ile</b></span>`:""}</span>
-    </div>
-  </div>`;
-}
-
-function overall(){
-  const v=$("#view"),R_all=[];
-  ALL.forEach(k=>ld(k).forEach((d,i)=>{
-    if(flt=="all"||flt==k){
-      if(k==="sectional"&&flt==="sectional"&&secFlt!=="all"&&secTierOf(d)!==secFlt)return;
-      R_all.push({d,k,i,a:calc(d,k)});
-    }
-  }));
-  R_all.sort((x,y)=>key(x.d)-key(y.d));
-
-  const platforms=[...new Set(R_all.map(r=>(r.d.platform||"").trim()).filter(Boolean))];
-  if(platFlt!=="all"&&!platforms.includes(platFlt))platFlt="all";
-  const R=platFlt==="all"?R_all:R_all.filter(r=>(r.d.platform||"").trim()===platFlt);
-
-  let o=`<div class="pills">${[["full","Tier 1"],["sectional","Sectional"],["tier2","Tier 2"],["all","All Mocks"]].map(([k,l])=>`<button type="button" class="btn ${flt==k?"":"g"}" data-f="${k}">${l}</button>`).join("")}</div>`;
-  if(flt==="sectional"){
-    o+=`<div class="pills">${[["all","All Sectionals"],["tier1","Tier 1 Sectional (+2/−0.5)"],["tier2","Tier 2 Sectional (+3/−1)"]].map(([k,l])=>`<button type="button" class="btn ${secFlt==k?"":"g"}" data-sf="${k}">${l}</button>`).join("")}</div>`;
-  }
-  if(platforms.length>1){
-    o+=`<div class="pills">${[["all","All Platforms"],...platforms.map(p=>[p,p])].map(([k,l])=>`<button type="button" class="btn ${platFlt==k?"":"g"}" data-pf="${esc(k)}">${esc(l)}</button>`).join("")}</div>`;
-  }
-
-  const mixedScale=flt==="all"||(flt==="sectional"&&secFlt==="all"&&new Set(R.map(r=>r.a.O.mx)).size>1);
-
-  if(!R.length){
-    o+=`<div class="box"><h2>No mocks logged here yet</h2><p class="sub">Open the <b>Tier 1</b>, <b>Sectional</b> (Tier 1 or Tier 2), or <b>Tier 2</b> tab, paste your AI JSON or use Quick Manual Entry, and press Save. Your trends and percentiles will appear here automatically.</p></div>`;
-  }else{
-    const SC=R.map(r=>r.a.O.sc),MX=R.map(r=>r.a.O.mx),P=R.map(r=>r.a.O.pct),NL=R.map(r=>r.a.O.lost);
-    const m=mean(P),sd=Math.sqrt(mean(P.map(x=>(x-m)**2)));
-    const rc=mean(P.slice(-3)),pv=P.length>3?mean(P.slice(0,-3)):null;
-    const bi=P.indexOf(Math.max(...P));
-    const pctItems=R.filter(r=>r.d.percentile!=null).map(r=>n(r.d.percentile));
-    const cfg=ldCfg();
-
-    const kp=[
-      [mixedScale?`${f(m,1)}% avg`:`${f(mean(SC))}/${f(mean(MX))}`,"Average Score"],
-      [R.length,"Mocks Logged"],
-      [mixedScale?`${f(rc,1)}%`:`${f(mean(SC.slice(-3)))}/${f(mean(MX.slice(-3)))}`,"Last 3 Mocks"],
-      [`${f(SC[bi])}/${f(MX[bi])}`,"Best Score"],
-      [`${f(mean(R.map(r=>r.a.O.acc)),0)}%`,"Avg Accuracy"],
-      ...(pctItems.length?[[f(mean(pctItems),1)+"%","Avg Percentile"]]:[]),
-      ["−"+f(mean(NL)),"Avg Negative Loss"]
-    ];
-
-    const M={};
-    R.forEach(r=>r.a.S.forEach(s=>(M[nm(s.name)]=M[nm(s.name)]||[]).push(s)));
-    const SR=Object.entries(M).map(([k,a])=>{
-      const p=a.map(s=>s.pct);
-      const timed=a.filter(s=>s.tpq>0);
-      return{
-        k,qual:a.every(s=>s.qual),n:a.length,p:mean(p),
-        sc:mean(a.map(s=>s.sc)),mx:mean(a.map(s=>s.mx)),
-        ac:mean(a.map(s=>s.c)),at:mean(a.map(s=>s.a)),tq:mean(a.map(s=>s.tq)),
-        dm:a.length>3?mean(a.slice(-3).map(s=>s.sc))-mean(a.slice(0,-3).map(s=>s.sc)):null,
-        acc:mean(a.map(s=>s.acc)),att:mean(a.map(s=>s.att)),lost:mean(a.map(s=>s.lost)),
-        tpq:timed.length?mean(timed.map(s=>s.tpq)):0,
-        dt:a.length>3?mean(p.slice(-3))-mean(p.slice(0,-3)):null
+  if(!viewing){
+    if(mode==="ai"){
+      $("#cp").onclick=()=>{
+        const t=promptFor(k);
+        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const r=document.createRange();r.selectNodeContents($("#pr"));const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy")});
+        $("#cp").textContent="Copied";setTimeout(()=>{if($("#cp"))$("#cp").textContent="Copy prompt"},1500);
       };
-    }).sort((x,y)=>x.p-y.p);
-
-    const meritSR=SR.filter(s=>!s.qual);
-    const I=[];
-    if(pv==null){
-      I.push(`${R.length} mock${R.length>1?"s":""} logged. Trend comparison starts once you have 4.`);
+      $("#an").onclick=()=>{
+        try{
+          const d=JSON.parse($("#js").value.trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim());
+          if(!Array.isArray(d.sections)||!d.sections.length)throw new Error("needs a non-empty sections array");
+          d.type=k;
+          if(k==="sectional"){
+            d.tier=secTierOf(d);st=d.tier;
+            const x=(st==="tier2"?SEC2:SEC1).findIndex(s=>nm(s[0])===nm(d.sections[0].name));si=x>=0?x:0;
+          }
+          $("#er").textContent="";shown=d;canSave=true;render(d,true);$("#out").scrollIntoView({behavior:"smooth"});
+        }catch(e){$("#er").textContent="Could not read that JSON: "+e.message}
+      };
     }else{
-      const deltaStr=mixedScale?`${dl(rc-pv)}%`:`${dl(mean(SC.slice(-3))-mean(SC.slice(0,-3)))} marks`;
-      const base=mixedScale?`${f(rc,1)}% vs ${f(pv,1)}%`:`${f(mean(SC.slice(-3)))} vs ${f(mean(SC.slice(0,-3)))} marks`;
-      let verdict=rc-pv>=3?"You are trending upward.":rc-pv<=-3?"Scores dipped recently.":"You are plateauing.";
-      if(pctItems.length>=4){
-        const rcP=mean(pctItems.slice(-3)),pvP=mean(pctItems.slice(0,-3));
-        if(rc-pv<=-2&&rcP-pvP>=1.5)verdict=`Tougher mocks lately—raw score dipped, but your percentile rose (${dl(rcP-pvP)}%ile).`;
-        else if(rc-pv>=2&&rcP-pvP<=-1.5)verdict=`Easier mocks lately—raw score rose, but percentile slipped (${dl(rcP-pvP)}%ile).`;
-      }
-      I.push(`Last 3 mocks: ${base} (${deltaStr}). ${verdict}`);
+      const live=()=>{
+        const sp=spec(k),rows=[...document.querySelectorAll("#view .sec[data-name]")],allow=sp.secs.reduce((a,x)=>a+x[3],0);
+        let sc=0,mx=0,tm=0;const merit=rows.some(r=>r.dataset.q!=="1");
+        rows.forEach((r,i)=>{
+          const tq=n(r.dataset.tq),c=n(r.querySelector(".c").value),w=n(r.querySelector(".w").value),t=n(r.querySelector(".t").value),x=c*sp.pos-w*sp.neg;
+          tm+=t;if(!merit||r.dataset.q!=="1"){sc+=x;mx+=tq*sp.pos}
+          const bad=c+w>tq;
+          $("#sc"+i).innerHTML=bad?`<span class="r">${c+w} of ${tq} Q?</span>`:`${f(x)}/${tq*sp.pos} · ${tq-c-w} skipped`;
+        });
+        $("#live").innerHTML=`<span>Score <b>${f(sc)}/${f(mx)}</b></span><span>Time <b class="${tm>allow?"r":""}">${f(tm)}/${allow} min</b></span>`;
+      };
+      $("#view").oninput=live;live();
+      $("#m_go").onclick=()=>{
+        const d=readForm(k);
+        for(const s of d.sections)if(s.attempted>s.total_q){$("#er").textContent=`${nm(s.name)}: right + wrong (${s.attempted}) is more than ${s.total_q} questions.`;return}
+        $("#er").textContent="";shown=d;canSave=true;render(d,true);$("#out").scrollIntoView({behavior:"smooth"});
+      };
     }
-    if(R.length>2)I.push(sd>10?`High score volatility (±${f(sd,0)}% spread across mocks)—focus on consistent question selection.`:`Consistent scoring across mocks (±${f(sd,1)}% spread).`);
-    if(meritSR.length>1)I.push(`<span class="r">Weakest merit section:</span> ${esc(meritSR[0].k)} at ${f(meritSR[0].sc)}/${f(meritSR[0].mx)} avg (${f(meritSR[0].p,0)}%). Highest ROI for quick gains.`);
-    if(meritSR.length){
-      const la=[...meritSR].sort((x,y)=>x.acc-y.acc)[0];
-      if(la.acc<75)I.push(`<span class="y">Accuracy leak:</span> ${esc(la.k)} averages ${f(la.acc,0)}% accuracy (${f(la.lost)} marks lost/mock).`);
-    }
-    meritSR.forEach(s=>{
-      if(s.dt!=null&&s.dt<=-5)I.push(`<span class="r">${esc(s.k)}</span> is slipping recently (${dl(s.dm)} marks).`);
-      if(s.dt!=null&&s.dt>=5)I.push(`<span class="g">${esc(s.k)}</span> is climbing recently (${dl(s.dm)} marks).`);
-      if(s.acc>=85&&s.att<75)I.push(`${esc(s.k)}: ${f(s.acc,0)}% accuracy, but attempting only ${f(s.at,0)}/${f(s.tq,0)} Qs. Increase attempts.`);
-    });
-    I.push(`Best mock: <b>${esc(R[bi].d.mock_name||"Untitled")}</b> at ${f(SC[bi])}/${f(MX[bi])}${R[bi].d.percentile!=null?" ("+f(n(R[bi].d.percentile),1)+"%ile)":""}.`);
-
-    const errSum=R.reduce((acc,r)=>{
-      const e=r.d.errors||{};
-      acc.silly+=n(e.silly);acc.concept+=n(e.concept);acc.guess+=n(e.guess);acc.time+=n(e.time);
-      return acc;
-    },{silly:0,concept:0,guess:0,time:0});
-    const hasErrTags=Object.values(errSum).some(x=>x>0);
-
-    const chartMode=mixedScale?"pct":"raw";
-    const dashTarget=flt==="sectional"
-      ?(secFlt==="tier2"?cfg.targets.sectional_t2:secFlt==="tier1"?cfg.targets.sectional_t1:null)
-      :cfg.targets[flt];
-    const chartMx=mixedScale?100:Math.max(...MX,dashTarget||0,1);
-
-    o+=`
-    <div class="box"><h2>Overview</h2><div class="kp">${kp.map(k=>`<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join("")}</div></div>
-    <div class="box"><h2>Trend across mocks</h2>${buildChart(R,{mode:chartMode,mx:chartMx,target:mixedScale?null:dashTarget,id:"dash_ch"})}</div>
-    <div class="box"><h2>What the data says</h2><ul class="in">${I.map(x=>`<li>${x}</li>`).join("")}</ul></div>
-    <div class="box"><h2>Sections, weakest first</h2>${SR.map(s=>`
-      <div class="sc">
-        <div class="t"><span>${esc(s.k)}${s.qual?' <span class="badge">Qualifying</span>':''}</span><span>${f(s.sc)}/${f(s.mx)} avg</span></div>
-        <div class="bar"><i style="width:${Math.min(100,Math.max(0,s.p))}%;${s.qual?"background:var(--mu)":""}"></i></div>
-        <div class="m">Acc: ${f(s.acc,0)}% (${f(s.ac,0)}/${f(s.at,0)} tried) · Attempt: ${f(s.at,0)}/${f(s.tq,0)} · −${f(s.lost)} marks/mock${s.tpq?` · <b>${f(s.tpq,0)}s/q</b>`:""}</div>
-        ${s.dt==null?"":`<div class="m">Recent trend: ${dl(s.dm)} marks vs earlier mocks</div>`}
-      </div>`).join("")}
-    </div>
-    ${hasErrTags?`<div class="box"><h2>Logged error causes</h2><div class="kp"><div><b>${errSum.silly}</b><span>Silly / Calc</span></div><div><b>${errSum.concept}</b><span>Concept Gap</span></div><div><b>${errSum.guess}</b><span>Blind Guess</span></div><div><b>${errSum.time}</b><span>Time Pressure</span></div></div></div>`:""}
-    <div class="box"><h2>Mock log</h2>${R.slice().reverse().map(r=>{
-      const delKey=r.k+":"+r.i;
-      const tBadge=r.k==="sectional"
-        ?(secTierOf(r.d)==="tier2"?'<span class="badge t2">T2 Sec</span>':'<span class="badge t1">T1 Sec</span>')
-        :"";
-      return `<div class="sc">
-        <div class="t">
-          <button type="button" class="lnk" data-open="${delKey}">${esc(r.d.mock_name||"Untitled")}${tBadge}${r.d.platform?` <span class="mu">(${esc(r.d.platform)})</span>`:""}</button>
-          <span>${f(r.a.O.sc)}/${f(r.a.O.mx)}</span>
-        </div>
-        <div class="m">${esc(r.d.date||"")} · ${r.a.O.c}/${r.a.O.a} right (${f(r.a.O.acc,0)}%) · −${f(r.a.O.lost)} marks${r.d.percentile!=null?` · <span class="p">${f(n(r.d.percentile),1)}%ile</span>`:""}</div>
-        ${r.d.note?`<div class="m">Note: ${esc(r.d.note)}</div>`:""}
-        <div class="m">
-          ${pendingDel===delKey
-            ?`<button type="button" class="lnk x" data-del="${delKey}">Confirm delete?</button> · <button type="button" class="lnk sm mu" data-canceldel="1">Cancel</button>`
-            :`<button type="button" class="lnk x" data-askdel="${delKey}">Delete</button>`}
-        </div>
-      </div>`;
-    }).join("")}</div>`;
   }
+  list();
+  if(shown)render(shown,canSave);
+}
 
-  const cfg=ldCfg();
-  o+=`
-  <div class="box"><details><summary>Targets &amp; sectional time budgets</summary>
-    <p class="sub" style="margin-top:8px">Set your target scores (shown on trend charts) and ideal sectional time limits in minutes.</p>
-    <div class="grid4">
-      <div class="fld"><label>Tier 1 (/200)</label><input type="number" id="tg_full" value="${cfg.targets.full}"></div>
-      <div class="fld"><label>Tier 2 (/390)</label><input type="number" id="tg_tier2" value="${cfg.targets.tier2}"></div>
-      <div class="fld"><label>T1 Sec (/50)</label><input type="number" id="tg_sec1" value="${cfg.targets.sectional_t1}"></div>
-      <div class="fld"><label>T2 Sec (/90)</label><input type="number" id="tg_sec2" value="${cfg.targets.sectional_t2}"></div>
-    </div>
-    <p class="sub" style="margin:12px 0 6px">Tier 1 Sectional Timers (15m each)</p>
-    <div class="grid4">
-      <div class="fld"><label>Reasoning</label><input type="number" id="bg_t1_r" value="${cfg.budgets["full:Reasoning"]}"></div>
-      <div class="fld"><label>GA</label><input type="number" id="bg_t1_g" value="${cfg.budgets["full:General Awareness"]}"></div>
-      <div class="fld"><label>Maths</label><input type="number" id="bg_t1_m" value="${cfg.budgets["full:Maths"]}"></div>
-      <div class="fld"><label>English</label><input type="number" id="bg_t1_e" value="${cfg.budgets["full:English"]}"></div>
-    </div>
-    <div class="row"><button type="button" class="btn sm" id="sv_cfg">Save targets</button><span id="cfg_ok" class="okmsg" style="margin:0"></span></div>
-  </details></div>
-  <div class="box"><details><summary>Backup &amp; restore (.json)</summary>
-    <p class="sub" style="margin-top:8px">Your log lives in this browser only. Download a JSON backup file regularly or restore from a saved file.</p>
-    <div class="row">
-      <button type="button" class="btn" id="dl_bk">Download backup .json</button>
-      <label class="btn g" style="cursor:pointer">Import .json file<input type="file" id="up_bk" accept=".json,application/json" style="display:none"></label>
-    </div>
-    <textarea id="bk" style="margin-top:10px">${esc(JSON.stringify({full:ld("full"),sectional:ld("sectional"),tier2:ld("tier2"),cfg:ldCfg()}))}</textarea>
-    <div class="row"><button type="button" class="btn g" id="bc">Copy JSON</button><button type="button" class="btn" id="br">Restore from box</button></div>
-    <div class="err" id="be"></div>
-  </details></div>`;
+// ---------- dashboard ----------
+function dash(){
+  const k=dk;
+  let o=pills([["full","Tier 1"],["sectional","Sectional"],["tier2","Tier 2"]],dk,"dk"),items;
+  if(k==="sectional"){
+    const L=dst==="tier2"?SEC2:SEC1;
+    if(dsi>=L.length)dsi=0;
+    const all=ld("sectional").map((d,i)=>({d,i})).filter(r=>secTierOf(r.d)===dst);
+    const of=s=>all.filter(r=>nm(r.d.sections?.[0]?.name)===nm(s[0]));
+    o+=pills([["tier1","Tier 1 Sectional"],["tier2","Tier 2 Sectional"]],dst,"dst")+pills(L.map((s,i)=>[i,nm(s[0])+" ("+of(s).length+")",COL[nm(s[0])]]),dsi,"dsi");
+    items=of(L[dsi]);
+  }else items=ld(k).map((d,i)=>({d,i}));
+  items=items.map(r=>({...r,a:calc(r.d,k)})).sort((x,y)=>key(x.d)-key(y.d));
 
-  v.innerHTML=o;
-
-  v.onclick=e=>{
-    const d=e.target.dataset;
-    if(d.f){flt=d.f;pendingDel=null;overall()}
-    if(d.sf){secFlt=d.sf;pendingDel=null;overall()}
-    if(d.pf){platFlt=d.pf;pendingDel=null;overall()}
-    if(d.open){
-      const[k,i]=d.open.split(":");
-      cur=k;editIdx=+i;shown=ld(k)[editIdx];canSaveShown=false;inputMode="ai";pendingDel=null;
-      if(k==="sectional")secTier=secTierOf(shown);
-      tabs();page();
+  if(!items.length)o+=`<div class="empty">No attempts here yet. Log one in the ${k==="sectional"?"Sectional":LAB[k]} tab and it will show up here.</div><button class="btn cta" data-tab="${k}">Log a mock</button>`;
+  else{
+    const SC=items.map(r=>r.a.O.sc),mx=items.at(-1).a.O.mx,N=items.length,pc=items.filter(r=>r.d.percentile!=null).map(r=>n(r.d.percentile));
+    const dl=N>1?SC.at(-1)-SC.at(-2):0,cb=v=>tint(f(v),band(mx?v/mx*100:0));
+    const kp=[[cb(SC.at(-1)),"Latest",N>1?` <small class="${dl>=0?"g":"r"}">${dl>=0?"+":"−"}${f(Math.abs(dl))}</small>`:""],[cb(mean(SC)),"Average"],[cb(Math.max(...SC)),"Best"],[N,"Attempts"]];
+    if(pc.length)kp.push([f(mean(pc),1)+"%","Avg percentile"]);
+    o+=`<div class="card"><div class="kp" style="margin-top:0">${kp.map(x=>`<div><b>${x[0]}${x[2]||""}</b><span>${x[1]}${x[1]!=="Attempts"&&x[1]!=="Avg percentile"?" /"+f(mx,0):""}</span></div>`).join("")}</div></div><!--F-->`;
+    if(N>1){
+      o+=`<h2>Score trend</h2>${chart(SC,items.map((r,i)=>r.d.date&&r.d.date!=="YYYY-MM-DD"?r.d.date.slice(5):"#"+(i+1)),mx)}`;
+      if(N>3){const dv=mean(SC.slice(-3))-mean(SC.slice(0,-3));o+=`<p class="m">Last 3 average ${f(mean(SC.slice(-3)))} vs ${f(mean(SC.slice(0,-3)))} before: <b class="${dv>=0?"g":"r"}">${dv>=0?"+":"−"}${f(Math.abs(dv))}</b></p>`}
     }
-    if(d.askdel){pendingDel=d.askdel;overall()}
-    if(d.canceldel){pendingDel=null;overall()}
-    if(d.del){
-      const[k,i]=d.del.split(":"),h=ld(k);
-      h.splice(+i,1);sv(k,h);pendingDel=null;overall();
+    if(k!=="sectional"){
+      const M={};items.forEach(r=>r.a.S.forEach(s=>(M[s.key]=M[s.key]||[]).push(s)));
+      const SA=Object.values(M).map(a=>{const m=x=>mean(a.map(s=>s[x]));return{name:a[0].name,qual:a[0].qual,sc:m("sc"),mx:m("mx"),pct:m("pct"),c:m("c"),w:m("w"),un:m("un"),acc:m("acc"),t:m("t"),tpq:mean(a.filter(s=>s.tpq).map(s=>s.tpq))}}).sort((x,y)=>(x.qual-y.qual)||x.pct-y.pct);
+      const wk=SA.filter(x=>!x.qual);
+      if(wk.length>1&&N>1){const w=wk[0];o=o.replace("<!--F-->",`<div class="focus"><b>Focus next: ${esc(nm(w.name))}</b><div class="m">Averaging ${f(w.pct,0)}% of marks at ${f(w.acc,0)}% accuracy${w.tpq?" and "+f(w.tpq,0)+"s per question":""}. Your weakest section across ${N} mocks.</div></div>`)}
+      o+=`<h2>Section averages · weakest first</h2>${SA.map(s=>secCard(s," avg")).join("")}${LEG}`;
     }
-  };
+    o+=`<h2>${k==="sectional"?"Attempts":"Mock log"}</h2>${logRows(k,items.slice().reverse(),k==="sectional")}`;
+  }
+  o=o.replace("<!--F-->","");
+  o+=`<details><summary>Backup &amp; restore</summary><p class="m">Your data lives in this browser only. Download a backup now and then.</p>
+  <div class="row"><button class="btn" id="dl">Download backup</button><label class="btn g" style="cursor:pointer">Restore from file<input type="file" id="up" accept=".json,application/json" hidden></label></div><div class="err" id="be"></div></details>`;
+  $("#view").innerHTML=o;
 
-  $("#sv_cfg").onclick=()=>{
-    const c=ldCfg();
-    c.targets.full=n($("#tg_full").value)||155;
-    c.targets.tier2=n($("#tg_tier2").value)||325;
-    c.targets.sectional_t1=n($("#tg_sec1").value)||42;
-    c.targets.sectional_t2=n($("#tg_sec2").value)||75;
-    const r=n($("#bg_t1_r").value)||15,g=n($("#bg_t1_g").value)||15,m=n($("#bg_t1_m").value)||15,en=n($("#bg_t1_e").value)||15;
-    c.budgets["full:Reasoning"]=c.budgets["sectional_t1:Reasoning"]=r;
-    c.budgets["full:General Awareness"]=c.budgets["sectional_t1:General Awareness"]=g;
-    c.budgets["full:Maths"]=c.budgets["sectional_t1:Maths"]=m;
-    c.budgets["full:English"]=c.budgets["sectional_t1:English"]=en;
-    svCfg(c);
-    $("#cfg_ok").textContent="Saved!";
-    setTimeout(()=>overall(),700);
-  };
-
-  $("#dl_bk").onclick=()=>{
-    const payload=JSON.stringify({full:ld("full"),sectional:ld("sectional"),tier2:ld("tier2"),cfg:ldCfg()},null,2);
-    const blob=new Blob([payload],{type:"application/json"});
+  $("#dl").onclick=()=>{
     const a=document.createElement("a");
-    a.href=URL.createObjectURL(blob);
-    a.download=`cgl-mock-backup-${todayStr()}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({full:ld("full"),sectional:ld("sectional"),tier2:ld("tier2")},null,2)],{type:"application/json"}));
+    a.download="cgl-mock-backup-"+today()+".json";a.click();URL.revokeObjectURL(a.href);
   };
-
-  $("#up_bk").onchange=e=>{
+  $("#up").onchange=e=>{
     const file=e.target.files?.[0];if(!file)return;
-    const reader=new FileReader();
-    reader.onload=()=>{
-      try{
-        const b=JSON.parse(reader.result);
-        ALL.forEach(k=>{if(Array.isArray(b[k]))sv(k,b[k])});
-        if(b.cfg)svCfg(b.cfg);
-        overall();
-      }catch(err){$("#be").textContent="Invalid backup JSON file."}
-    };
-    reader.readAsText(file);
-  };
-
-  $("#bc").onclick=()=>{
-    const t=$("#bk").value;
-    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{
-      $("#bk").select();document.execCommand("copy");
-    });
-    $("#be").textContent="";$("#bc").textContent="Copied";
-    setTimeout(()=>{if($("#bc"))$("#bc").textContent="Copy JSON"},1500);
-  };
-
-  $("#br").onclick=()=>{
-    try{
-      const b=JSON.parse($("#bk").value);
-      ALL.forEach(k=>{if(Array.isArray(b[k]))sv(k,b[k])});
-      if(b.cfg)svCfg(b.cfg);
-      overall();
-    }catch(e){$("#be").textContent="That is not valid backup JSON."}
+    const r=new FileReader();
+    r.onload=()=>{try{const b=JSON.parse(r.result);["full","sectional","tier2"].forEach(x=>{if(Array.isArray(b[x]))sv(x,b[x])});dash()}catch(err){$("#be").textContent="That is not a valid backup file."}};
+    r.readAsText(file);
   };
 }
 
+// ---------- navigation & events ----------
+const reset=()=>{shown=null;editIdx=null;canSave=false;pend=null};
+const ico=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IC={dash:ico('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),full:ico('<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>'),sectional:ico('<circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/>'),tier2:ico('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>')};
+function tabs(){$("#tabs").innerHTML=Object.keys(LAB).map(k=>`<button class="${k===cur?"on":""}" data-tab="${k}">${IC[k]}${LAB[k]}</button>`).join("")}
+function page(){try{localStorage.setItem("cgl:ui",JSON.stringify({cur,dk,dst,dsi,st,si}))}catch(e){}cur==="dash"?dash():logPage()}
+function open(v,edit){
+  const[k,i]=v.split(":"),d=ld(k)[+i];if(!d)return;
+  cur=k;editIdx=+i;shown=d;canSave=edit;pend=null;
+  if(k==="sectional"){st=secTierOf(d);const x=(st==="tier2"?SEC2:SEC1).findIndex(s=>nm(s[0])===nm(d.sections?.[0]?.name));si=x>=0?x:0}
+  if(edit)mode="manual";
+  tabs();page();window.scrollTo({top:0,behavior:"smooth"});
+}
 document.addEventListener("click",e=>{
-  const dot=e.target.closest("[data-idx]");
-  const wrap=e.target.closest("[data-chart]");
-  if(!dot||!wrap)return;
-  const pts=JSON.parse(wrap.dataset.pts||"[]");
-  const p=pts[+dot.dataset.idx];
-  const tip=$("#tip_"+wrap.dataset.chart);
-  if(p&&tip){
-    tip.innerHTML=`<span><b>${esc(p.n)}</b>${p.pl?" · "+esc(p.pl):""} <span class="mu">(${esc(p.dt)})</span></span><span>Score: <b>${p.sc}</b> · Acc: <b>${p.ac}</b> · <span class="p"><b>${p.pc}ile</b></span></span>`;
+  const b=e.target.closest("button");if(!b)return;
+  const d=b.dataset,redo=()=>cur==="dash"?dash():list();
+  if(d.tab){if(d.tab==="sectional"&&cur==="dash"){st=dst;si=dsi}cur=d.tab;reset();tabs();page();window.scrollTo(0,0)}
+  else if(d.st){st=d.st;si=st==="tier2"?0:2;reset();page()}
+  else if(d.si!==undefined){si=+d.si;reset();page()}
+  else if(d.mode){mode=d.mode;page()}
+  else if(d.dk){dk=d.dk;pend=null;dash()}
+  else if(d.dst){dst=d.dst;dsi=0;pend=null;dash()}
+  else if(d.dsi!==undefined){dsi=+d.dsi;pend=null;dash()}
+  else if(d.view)open(d.view,false);
+  else if(d.edit)open(d.edit,true);
+  else if(d.new){reset();page()}
+  else if(d.askdel){pend=d.askdel;redo()}
+  else if(d.cdel){pend=null;redo()}
+  else if(d.del){
+    const[k,i]=d.del.split(":"),h=ld(k);h.splice(+i,1);sv(k,h);pend=null;
+    if(editIdx===+i&&cur===k){reset();page()}else redo();
   }
 });
 
-const SUN=ico('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>');
-const MOON=ico('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>');
-function applyTh(t){
-  document.documentElement.dataset.theme=t;
-  $("#th").innerHTML=t=="dark"?SUN:MOON;
-  $("#th").setAttribute("aria-label",t=="dark"?"Switch to light theme":"Switch to dark theme");
-}
+const applyTh=t=>{document.documentElement.dataset.theme=t;$("#th").textContent=t==="dark"?"☀":"☾"};
 let t0=null;try{t0=localStorage.getItem("cgl:theme")}catch(e){}
 applyTh(t0||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
-$("#th").onclick=()=>{
-  const t=document.documentElement.dataset.theme=="dark"?"light":"dark";
-  applyTh(t);try{localStorage.setItem("cgl:theme",t)}catch(e){}
-};
+$("#th").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";applyTh(t);try{localStorage.setItem("cgl:theme",t)}catch(e){}};
 
 tabs();page();
+
 </script>
 </body>
 </html>
