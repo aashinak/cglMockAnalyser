@@ -32,17 +32,41 @@ button{font:inherit;color:inherit;cursor:pointer}
 small{font-size:12px;font-weight:700}
 .cta{margin-top:12px}
 .pills{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.seg{display:flex;gap:3px;background:var(--sf);border:1px solid var(--ln);border-radius:11px;padding:3px;margin:0 0 12px}
+.seg button{flex:1;border:0;background:none;border-radius:8px;padding:8px 6px;font-size:14px;font-weight:600;color:var(--mu);white-space:nowrap}
+.seg button.on{background:var(--bg);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+:root[data-theme="dark"] .seg button.on{background:#2c2c33}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.tiles .tile:last-child:nth-child(odd){grid-column:1/-1}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;min-width:0;border:1px solid var(--ln);border-left:4px solid var(--c,var(--ln));background:none;border-radius:10px;padding:9px 12px}
+.tile b{font-size:14px;line-height:1.3}
+.tile span{font-size:12px;color:var(--mu);line-height:1.4}
+.tile.on{background:var(--sf);border-color:var(--c,var(--ln));box-shadow:inset 0 0 0 1px var(--c,var(--ln))}
+.tile.on b{color:var(--c,var(--tx))}
+.ai{padding:14px}
+.stp{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px}
+.stp .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--tx);color:var(--bg);font-size:13px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.stp b{display:block;font-size:15px;line-height:1.35}
+.btn.lg{width:100%;padding:13px 16px;font-size:16px}
+.btn.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.links{display:flex;gap:8px;margin:8px 0 18px;align-items:center;font-size:12px;color:var(--mu)}
+.links a{flex:1;text-align:center;border:1px solid var(--ln);border-radius:8px;padding:8px 4px;font-size:13px;font-weight:600;color:var(--tx);text-decoration:none}
+.ai textarea{margin-top:0;min-height:110px}
+.ai details{margin-top:14px}
 .pill{border:1px solid var(--ln);background:none;border-radius:999px;padding:6px 13px;font-size:14px}
 .pill.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
 .btn{background:var(--tx);color:var(--bg);border:1px solid var(--tx);border-radius:8px;padding:9px 16px;font-weight:600;font-size:14px}
 .btn.g{background:none;color:var(--tx);border-color:var(--ln)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-input,select,textarea{width:100%;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--tx);font:16px inherit;padding:10px}
+input,select,textarea{width:100%;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--tx);font-family:inherit;font-size:16px;padding:10px;min-width:0}
+input[type=date]{min-height:44px;-webkit-appearance:none;appearance:none}
+input.over{border-color:var(--bad);color:var(--bad)}
 textarea{min-height:130px;font:13px ui-monospace,Menlo,monospace}
 pre{white-space:pre-wrap;max-height:220px;overflow:auto;background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:10px;font:12px ui-monospace,Menlo,monospace}
 label{display:block;font-size:12px;font-weight:600;color:var(--mu);margin-bottom:3px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}
+label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sec{border:1px solid var(--ln);border-radius:10px;padding:12px;margin-top:10px}
 .sec .t{margin-bottom:8px}
 .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -96,6 +120,9 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const ld=k=>{try{return JSON.parse(localStorage.getItem("cgl:"+k)||"[]")}catch(e){return[]}};
 const sv=(k,v)=>{try{localStorage.setItem("cgl:"+k,JSON.stringify(v));return true}catch(e){return false}};
 const n=v=>Number.isFinite(+v)&&v!==null&&v!==""?+v:0;
+const nn=v=>Math.max(0,n(v));
+// minutes: accepts 12.5, "12.5", "12:30" (mm:ss) or "1:02:30" (h:mm:ss)
+const pt=v=>{if(typeof v==="string"&&v.includes(":")){const p=v.trim().split(":").map(Number);if(p.length<=3&&p.every(x=>Number.isFinite(x)&&x>=0))return p.length===3?p[0]*60+p[1]+p[2]/60:p[0]+p[1]/60;return 0}return nn(v)};
 const f=(v,d=1)=>String(+(+v).toFixed(d));
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const nm=s=>{s=(s||"").toLowerCase();return/reason|intellig/.test(s)?"Reasoning":/aware|gk/.test(s)?"General Awareness":/quant|math/.test(s)?"Maths":/english/.test(s)?"English":/comput/.test(s)?"Computer":(s||"Other")};
@@ -115,8 +142,8 @@ const budget=(name,tier)=>(tier==="tier2"?SEC2:SEC1).find(s=>nm(s[0])===nm(name)
 const key=d=>/^\d{4}-\d\d-\d\d$/.test(d.date||"")?Date.parse(d.date):(d._t||0);
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 
-let cur="dash",mode="manual",st="tier1",si=2,shown=null,editIdx=null,canSave=false,dk="full",dst="tier1",dsi=0,pend=null;
-try{const u=JSON.parse(localStorage.getItem("cgl:ui")||"{}");if(LAB[u.cur])cur=u.cur;if(["full","sectional","tier2"].includes(u.dk))dk=u.dk;if(u.dst)dst=u.dst==="tier2"?"tier2":"tier1";if(u.dsi!==undefined)dsi=n(u.dsi);if(u.st)st=u.st==="tier2"?"tier2":"tier1";if(u.si!==undefined)si=n(u.si)}catch(e){}
+let cur="dash",mode="ai",pref="ai",prefill=null,st="tier1",si=2,shown=null,editIdx=null,canSave=false,dk="full",dst="tier1",dsi=0,pend=null;
+try{const u=JSON.parse(localStorage.getItem("cgl:ui")||"{}");if(LAB[u.cur])cur=u.cur;if(["full","sectional","tier2"].includes(u.dk))dk=u.dk;if(u.dst)dst=u.dst==="tier2"?"tier2":"tier1";if(u.dsi!==undefined)dsi=n(u.dsi);if(u.st)st=u.st==="tier2"?"tier2":"tier1";if(u.si!==undefined)si=n(u.si);if(u.mode==="manual"||u.mode==="ai")mode=pref=u.mode}catch(e){}
 
 const spec=k=>{
   if(k==="tier2")return{pos:3,neg:1,secs:SEC2,label:"Tier 2 Mock",info:"Paper-I Session I: 150 Q · 450 marks (390 merit + 60 Computer, qualifying) · 135 min with locked section timers (30 / 30 / 40 / 20 / 15) · +3 / −1 per question, Computer included. The 15-min typing test (DEST) is separate and not logged here."};
@@ -133,20 +160,33 @@ function calc(d,k){
   const pos=n(d.marks_per_correct)||(t2?3:2);
   const neg=d.negative_marks==null?(t2?1:.5):n(d.negative_marks);
   const S=(d.sections||[]).map(s=>{
-    const c=n(s.correct),w=n(s.wrong),a=n(s.attempted)||c+w,tq=n(s.total_q)||a,t=n(s.time_min);
+    const c=n(s.correct),w=n(s.wrong),a=n(s.attempted)||c+w,tq=n(s.total_q)||a,t=pt(s.time_min);
     const sc=s.score!=null?n(s.score):c*pos-w*neg,mx=n(s.max_score)||tq*pos;
     return{name:s.name,key:nm(s.name),qual:isQual(s),tq,a,c,w,un:Math.max(tq-a,0),sc,mx,
       pct:mx?sc/mx*100:0,acc:a?c/a*100:0,lost:w*neg,t,tpq:a&&t?t*60/a:0};
   });
   const m=S.filter(s=>!s.qual),pool=m.length?m:S,sum=(k)=>pool.reduce((x,s)=>x+s[k],0);
   const O={sc:sum("sc"),mx:sum("mx"),a:sum("a"),c:sum("c"),w:sum("w"),tq:sum("tq"),lost:sum("lost"),
-    t:n(d.time_taken_min)||S.reduce((x,s)=>x+s.t,0)};
+    t:pt(d.time_taken_min)||S.reduce((x,s)=>x+s.t,0)};
   O.acc=O.a?O.c/O.a*100:0;
   return{S,O};
 }
 
 // ---------- shared UI pieces ----------
 const pills=(opts,active,attr)=>`<div class="pills">${opts.map(([v,l,c])=>{const on=v==active;return`<button class="pill${on?" on":""}"${c?` style="${on?`background:${c};border-color:${c};color:#fff`:`border-color:${c}`}"`:""} data-${attr}="${v}">${l}</button>`}).join("")}</div>`;
+const seg=(opts,active,attr)=>`<div class="seg" role="tablist">${opts.map(([v,l])=>`<button role="tab" aria-selected="${v==active}" class="${v==active?"on":""}" data-${attr}="${v}">${l}</button>`).join("")}</div>`;
+const tiles=(opts,active,attr)=>`<div class="tiles">${opts.map(([v,l,c,m])=>`<button class="tile${v==active?" on":""}" style="--c:${c||"var(--ln)"}" aria-pressed="${v==active}" data-${attr}="${v}"><b>${l}</b><span>${m||""}</span></button>`).join("")}</div>`;
+const copyText=async t=>{
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}
+};
+// tolerant: ignores chatter/code fences around the JSON, smart quotes and trailing commas
+const parseAI=t=>{
+  t=t.replace(/[\u201C\u201D]/g,'"').replace(/[\u2018\u2019]/g,"'");
+  const a=t.indexOf("{"),b=t.lastIndexOf("}");
+  if(a<0||b<a)throw new Error("no JSON object found in what you pasted");
+  return JSON.parse(t.slice(a,b+1).replace(/,\s*([}\]])/g,"$1"));
+};
 const statGrid=s=>`<div class="st"><span><b class="g">${f(s.c,0)}</b>Right</span><span><b class="r">${f(s.w,0)}</b>Wrong</span><span><b>${f(s.un,0)}</b>Skipped</span><span><b class="${s.acc?(s.acc>=85?"g":s.acc>=70?"y":"r"):""}">${f(s.acc,0)}%</b>Accuracy</span><span><b>${s.t?f(s.t)+"m":"–"}</b>${s.tpq?f(s.tpq,0)+"s/q":"time"}</span></div>`;
 const secCard=(s,suffix="")=>`<div class="sec" style="border-left:4px solid ${COL[nm(s.name)]||"var(--ln)"}"><div class="t"><b>${esc(s.name)}${s.qual?'<span class="badge">Qualifying</span>':""}</b><b>${f(s.sc)}/${f(s.mx)}${suffix}</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,s.pct))}%;background:${s.qual?"var(--mu)":band(s.pct)}"></i></div>${statGrid(s)}</div>`;
 
@@ -192,12 +232,17 @@ Rules:
 Template:
 ${tpl(k)}`;
 
+function prefillSeed(k){
+  if(!prefill)return null;
+  const sp=spec(k);
+  return Object.assign({},prefill,{sections:sp.secs.map(s=>{const m=(prefill.sections||[]).find(x=>nm(x.name)===nm(s[0]))||{};return Object.assign({},m,{name:s[0],total_q:s[1],qualifying:!!s[4]})})});
+}
 function buildForm(k,seed){
   const sp=spec(k);
   const secs=seed?seed.sections:sp.secs.map(s=>({name:s[0],total_q:s[1],qualifying:!!s[4]}));
   const d=seed||{};
   return`<div class="grid"><div><label>Mock name</label><input type="text" id="m_name" placeholder="e.g. Testbook Mock 8" value="${esc(d.mock_name||"")}"></div>
-  <div><label>Date</label><input type="date" id="m_date" value="${/^\d{4}-\d\d-\d\d$/.test(d.date||"")?d.date:today()}"></div></div>
+  <div><label>Date</label><input type="date" id="m_date" max="${today()}" value="${/^\d{4}-\d\d-\d\d$/.test(d.date||"")?d.date:today()}"></div></div>
   <div class="grid" style="margin-bottom:4px"><div><label>Platform</label><input type="text" id="m_plat" placeholder="e.g. Testbook, Oliveboard" value="${esc(d.platform||"")}"></div>
   <div><label>Percentile (optional)</label><input type="number" inputmode="decimal" step="0.01" min="0" max="100" id="m_pct" value="${d.percentile!=null?esc(d.percentile):""}"></div></div>
   <div class="live" id="live"></div>
@@ -205,9 +250,9 @@ function buildForm(k,seed){
   <div class="sec" data-name="${esc(s.name)}" data-tq="${n(s.total_q)||25}" data-q="${isQual(s)?1:0}">
     <div class="t"><b>${esc(s.name)}${isQual(s)?'<span class="badge">Qualifying</span>':""}</b><span class="mu" id="sc${i}"></span></div>
     <div class="m" style="margin-bottom:8px">${n(s.total_q)||25} questions${b?" · "+b+" min":""}</div>
-    <div class="grid3"><div><label>Right</label><input type="number" inputmode="numeric" min="0" class="c" value="${n(s.correct)||""}"></div>
-    <div><label>Wrong</label><input type="number" inputmode="numeric" min="0" class="w" value="${n(s.wrong)||""}"></div>
-    <div><label>Time (min)</label><input type="number" inputmode="decimal" min="0" step="0.1" class="t" value="${n(s.time_min)||""}"></div></div>
+    <div class="grid3"><div><label>Right</label><input type="number" inputmode="numeric" min="0" step="1" class="c" value="${n(s.correct)||""}"></div>
+    <div><label>Wrong</label><input type="number" inputmode="numeric" min="0" step="1" class="w" value="${n(s.wrong)||""}"></div>
+    <div><label>Time (min)</label><input type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 12:30" class="tm" value="${s.time_min?esc(f(pt(s.time_min),2)):""}"></div></div>
   </div>`}).join("")}
   <div class="row"><button class="btn" id="m_go">${editIdx!=null?"Update preview":"Analyse"}</button>${editIdx!=null?'<button class="btn g" data-new="1">Cancel</button>':""}</div>`;
 }
@@ -215,7 +260,7 @@ function buildForm(k,seed){
 function readForm(k){
   const sp=spec(k);
   const sections=[...document.querySelectorAll("#view .sec[data-name]")].map(r=>{
-    const tq=n(r.dataset.tq),c=n(r.querySelector(".c").value),w=n(r.querySelector(".w").value),t=n(r.querySelector(".t").value);
+    const tq=n(r.dataset.tq),c=Math.floor(nn(r.querySelector(".c").value)),w=Math.floor(nn(r.querySelector(".w").value)),t=+pt(r.querySelector(".tm").value).toFixed(2);
     return Object.assign({name:r.dataset.name,total_q:tq,attempted:c+w,correct:c,wrong:w,unattempted:Math.max(tq-c-w,0),score:+(c*sp.pos-w*sp.neg).toFixed(2),max_score:tq*sp.pos,time_min:t},r.dataset.q==="1"?{qualifying:true}:{});
   });
   const pool=sections.filter(s=>!isQual(s)),P=pool.length?pool:sections,pr=$("#m_pct").value.trim();
@@ -246,9 +291,8 @@ function notes({S,O},k,d){
     const p=S.filter(s=>ks.includes(s.key));if(p.length===2)gate(lb,p[0].sc+p[1].sc,p[0].mx+p[1].mx);
   });
   S.filter(s=>s.qual).forEach(q=>gate(q.name,q.sc,q.mx));
+  S.forEach(s=>{const b=budget(s.name,tier);if(b&&s.t>b+.5)L.push(`<span class="r">${esc(nm(s.name))}:</span> took ${f(s.t)}m, the locked timer is ${b}m.`)});
   merit.forEach(s=>{
-    const b=budget(s.name,tier);
-    if(b&&s.t>b+.5)L.push(`<span class="r">${esc(nm(s.name))}:</span> took ${f(s.t)}m, the locked timer is ${b}m.`);
     if(s.a&&s.acc<70)L.push(`<span class="r">${esc(nm(s.name))}:</span> accuracy ${f(s.acc,0)}%, lost ${f(s.lost)} marks to wrong answers.`);
   });
   if(O.lost>O.sc*.15&&O.lost>0)L.push(`Negative marking cost ${f(O.lost)} marks. Skip when you cannot eliminate two options.`);
@@ -264,7 +308,7 @@ function render(d,can){
   <h2>${esc(d.mock_name||spec(k).label)}${d.platform?" · "+esc(d.platform):""}${d.date&&d.date!=="YYYY-MM-DD"?" · "+esc(d.date):""}</h2>
   <div class="card"><div class="big" style="color:${band(O.mx?O.sc/O.mx*100:0)}">${f(O.sc)}<span class="mu" style="font-size:20px;font-weight:600">/${f(O.mx)}</span></div>
   <div class="kp">${kp.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div></div>
-  ${can?`<div class="row"><button class="btn sv">${editIdx!=null?"Save changes":"Save attempt"}</button></div>`:""}
+  ${can?`<div class="row"><button class="btn sv">${editIdx!=null?"Save changes":"Save attempt"}</button>${editIdx==null&&mode==="ai"?'<button class="btn g" data-prefill="1">Fix values</button>':""}</div>`:""}
   <h2>${S.length>1?"Sections":"Details"}</h2>${S.map(s=>secCard(s)).join("")}${LEG}
   ${L.length?`<h2>Notes</h2><ul class="in">${L.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
   <h2>My analysis</h2><textarea id="nt" placeholder="What went well, what went wrong, what to revise next...">${esc(d.note||"")}</textarea>
@@ -296,50 +340,71 @@ function list(){
 function logPage(){
   const k=cur,L=st==="tier2"?SEC2:SEC1,viewing=shown&&!canSave;
   let h="";
-  if(k==="sectional")h+=pills([["tier1","Tier 1"],["tier2","Tier 2"]],st,"st")+pills(L.map((s,i)=>[i,nm(s[0]),COL[nm(s[0])]]),si,"si");
+  if(k==="sectional")h+=seg([["tier1","Tier 1"],["tier2","Tier 2"]],st,"st")+tiles(L.map((s,i)=>[i,nm(s[0]),COL[nm(s[0])],`${s[1]} Q · ${s[3]} min${s[4]?" · qualifying":""}`]),si,"si");
   h+=`<p class="m">${esc(spec(k).info)}</p>`;
   if(!viewing){
-    h+=pills([["manual","Manual entry"],["ai","Paste AI JSON"]],mode,"mode");
+    h+=seg([["ai","Paste AI JSON"],["manual","Manual entry"]],mode,"mode");
     h+=mode==="ai"
-      ?`<details style="margin:0 0 12px"><summary>Copy the AI prompt</summary><p class="m">Send this with your result screenshots to Claude, ChatGPT or Gemini.</p><pre id="pr">${esc(promptFor(k))}</pre><div class="row"><button class="btn g" id="cp">Copy prompt</button></div></details>
-        <textarea id="js" placeholder="Paste the JSON here">${shown?esc(JSON.stringify(shown,null,2)):""}</textarea>
-        <div class="row"><button class="btn" id="an">Analyse</button></div>`
-      :buildForm(k,editIdx!=null?shown:null);
+      ?`<div class="card ai">
+        <div class="stp"><span class="n">1</span><div><b>Copy the prompt</b><span class="m">Made for ${esc(spec(k).label)}</span></div></div>
+        <button class="btn lg" id="cp">Copy prompt</button>
+        <div class="links"><span>Open</span><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude</a><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a><a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini</a></div>
+        <div class="stp"><span class="n">2</span><div><b>Send it with your result screenshots</b><span class="m">Attach the scorecard and the section table.</span></div></div>
+        <div class="stp"><span class="n">3</span><div><b>Copy the reply and paste it in the box</b><span class="m">It is analysed as soon as you paste.</span></div></div>
+        <textarea id="js" placeholder="Tap here and paste the AI reply (extra text around the JSON is fine)">${shown&&canSave?esc(JSON.stringify(shown,null,2)):""}</textarea>
+        <div class="row"><button class="btn g" id="an">Analyse</button><button class="btn g" id="cl">Clear</button></div>
+        <details><summary>Preview prompt</summary><pre id="pr">${esc(promptFor(k))}</pre></details>
+      </div>`
+      :buildForm(k,editIdx!=null?shown:prefillSeed(k));
     h+='<div class="err" id="er"></div>';
   }
   h+=`<div id="out"></div><h2>Saved${k==="sectional"?" · "+nm(spec(k).secs[0][0]):""}</h2><div id="hi"></div>`;
+  $("#view").oninput=null;
   $("#view").innerHTML=h;
 
   if(!viewing){
     if(mode==="ai"){
-      $("#cp").onclick=()=>{
-        const t=promptFor(k);
-        (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{const r=document.createRange();r.selectNodeContents($("#pr"));const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy")});
-        $("#cp").textContent="Copied";setTimeout(()=>{if($("#cp"))$("#cp").textContent="Copy prompt"},1500);
+      $("#cp").onclick=async()=>{
+        const ok=await copyText(promptFor(k)),b=$("#cp");if(!b)return;
+        b.textContent=ok?"Copied ✓  Now paste it into your AI app":"Could not copy. Open “Preview prompt” below and copy it.";
+        b.classList.toggle("done",ok);if(!ok)$("#pr").closest("details").open=true;
+        setTimeout(()=>{const x=$("#cp");if(x){x.textContent="Copy prompt";x.classList.remove("done")}},3500);
       };
-      $("#an").onclick=()=>{
+      const analyse=()=>{
         try{
-          const d=JSON.parse($("#js").value.trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim());
-          if(!Array.isArray(d.sections)||!d.sections.length)throw new Error("needs a non-empty sections array");
+          const raw=$("#js").value;
+          if(!raw.trim())throw new Error("paste the AI reply first");
+          const d=parseAI(raw);
+          if(!d||typeof d!=="object"||!Array.isArray(d.sections)||!d.sections.length)throw new Error("needs a non-empty sections array");
+          if(["full","sectional","tier2"].includes(d.type)&&d.type!==k)throw new Error(`this is ${LAB[d.type]} data but you are on the ${LAB[k]} tab`);
+          for(const x of d.sections){
+            if(!x||typeof x!=="object")throw new Error("a section is not an object");
+            const tq=n(x.total_q),at=nn(x.correct)+nn(x.wrong);
+            if(tq&&at>tq)throw new Error(`${nm(x.name)}: right + wrong (${at}) is more than ${tq} questions`);
+          }
           d.type=k;
           if(k==="sectional"){
             d.tier=secTierOf(d);st=d.tier;
             const x=(st==="tier2"?SEC2:SEC1).findIndex(s=>nm(s[0])===nm(d.sections[0].name));si=x>=0?x:0;
           }
           $("#er").textContent="";shown=d;canSave=true;render(d,true);$("#out").scrollIntoView({behavior:"smooth"});
-        }catch(e){$("#er").textContent="Could not read that JSON: "+e.message}
+        }catch(e){$("#out").innerHTML="";$("#er").textContent="Could not read that JSON: "+e.message}
       };
+      $("#an").onclick=analyse;
+      $("#js").addEventListener("paste",()=>setTimeout(analyse,60));
+      $("#cl").onclick=()=>{$("#js").value="";$("#er").textContent="";$("#out").innerHTML="";shown=null;canSave=false};
     }else{
       const live=()=>{
-        const sp=spec(k),rows=[...document.querySelectorAll("#view .sec[data-name]")],allow=sp.secs.reduce((a,x)=>a+x[3],0);
+        const sp=spec(k),rows=[...document.querySelectorAll("#view .sec[data-name]")],allow=sp.secs.reduce((a,x)=>a+x[3],0),tr=k==="tier2"?"tier2":k==="sectional"?st:"tier1";
         let sc=0,mx=0,tm=0;const merit=rows.some(r=>r.dataset.q!=="1");
         rows.forEach((r,i)=>{
-          const tq=n(r.dataset.tq),c=n(r.querySelector(".c").value),w=n(r.querySelector(".w").value),t=n(r.querySelector(".t").value),x=c*sp.pos-w*sp.neg;
+          const tq=n(r.dataset.tq),c=nn(r.querySelector(".c").value),w=nn(r.querySelector(".w").value),ti=r.querySelector(".tm"),t=pt(ti.value),x=c*sp.pos-w*sp.neg,bg=budget(r.dataset.name,tr);
+          ti.classList.toggle("over",!!bg&&t>bg+.5);
           tm+=t;if(!merit||r.dataset.q!=="1"){sc+=x;mx+=tq*sp.pos}
           const bad=c+w>tq;
           $("#sc"+i).innerHTML=bad?`<span class="r">${c+w} of ${tq} Q?</span>`:`${f(x)}/${tq*sp.pos} · ${tq-c-w} skipped`;
         });
-        $("#live").innerHTML=`<span>Score <b>${f(sc)}/${f(mx)}</b></span><span>Time <b class="${tm>allow?"r":""}">${f(tm)}/${allow} min</b></span>`;
+        if($("#live"))$("#live").innerHTML=`<span>Score <b>${f(sc)}/${f(mx)}</b></span><span>Time <b class="${tm>allow+.5?"r":""}">${f(tm,1)}/${allow} min</b></span>`;
       };
       $("#view").oninput=live;live();
       $("#m_go").onclick=()=>{
@@ -356,16 +421,17 @@ function logPage(){
 // ---------- dashboard ----------
 function dash(){
   const k=dk;
-  let o=pills([["full","Tier 1"],["sectional","Sectional"],["tier2","Tier 2"]],dk,"dk"),items;
+  let o=seg([["full","Tier 1"],["sectional","Sectional"],["tier2","Tier 2"]],dk,"dk"),items;
   if(k==="sectional"){
     const L=dst==="tier2"?SEC2:SEC1;
     if(dsi>=L.length)dsi=0;
     const all=ld("sectional").map((d,i)=>({d,i})).filter(r=>secTierOf(r.d)===dst);
     const of=s=>all.filter(r=>nm(r.d.sections?.[0]?.name)===nm(s[0]));
-    o+=pills([["tier1","Tier 1 Sectional"],["tier2","Tier 2 Sectional"]],dst,"dst")+pills(L.map((s,i)=>[i,nm(s[0])+" ("+of(s).length+")",COL[nm(s[0])]]),dsi,"dsi");
+    const meta=s=>{const r=of(s);if(!r.length)return"No attempts yet";const p=mean(r.map(x=>{const a=calc(x.d,"sectional").O;return a.mx?a.sc/a.mx*100:0}));return`${r.length} attempt${r.length>1?"s":""} · avg ${tint(f(p,0)+"%",band(p))}`};
+    o+=seg([["tier1","Tier 1 sectionals"],["tier2","Tier 2 sectionals"]],dst,"dst")+tiles(L.map((s,i)=>[i,nm(s[0]),COL[nm(s[0])],meta(s)]),dsi,"dsi");
     items=of(L[dsi]);
   }else items=ld(k).map((d,i)=>({d,i}));
-  items=items.map(r=>({...r,a:calc(r.d,k)})).sort((x,y)=>key(x.d)-key(y.d));
+  items=items.map(r=>({...r,a:calc(r.d,k)})).sort((x,y)=>key(x.d)-key(y.d)||(x.d._t||0)-(y.d._t||0));
 
   if(!items.length)o+=`<div class="empty">No attempts here yet. Log one in the ${k==="sectional"?"Sectional":LAB[k]} tab and it will show up here.</div><button class="btn cta" data-tab="${k}">Log a mock</button>`;
   else{
@@ -380,7 +446,7 @@ function dash(){
     }
     if(k!=="sectional"){
       const M={};items.forEach(r=>r.a.S.forEach(s=>(M[s.key]=M[s.key]||[]).push(s)));
-      const SA=Object.values(M).map(a=>{const m=x=>mean(a.map(s=>s[x]));return{name:a[0].name,qual:a[0].qual,sc:m("sc"),mx:m("mx"),pct:m("pct"),c:m("c"),w:m("w"),un:m("un"),acc:m("acc"),t:m("t"),tpq:mean(a.filter(s=>s.tpq).map(s=>s.tpq))}}).sort((x,y)=>(x.qual-y.qual)||x.pct-y.pct);
+      const SA=Object.values(M).map(a=>{const m=x=>mean(a.map(s=>s[x]));return{name:a[0].name,qual:a[0].qual,sc:m("sc"),mx:m("mx"),pct:m("pct"),c:m("c"),w:m("w"),un:m("un"),acc:m("acc"),t:mean(a.filter(s=>s.t).map(s=>s.t)),tpq:mean(a.filter(s=>s.tpq).map(s=>s.tpq))}}).sort((x,y)=>(x.qual-y.qual)||x.pct-y.pct);
       const wk=SA.filter(x=>!x.qual);
       if(wk.length>1&&N>1){const w=wk[0];o=o.replace("<!--F-->",`<div class="focus"><b>Focus next: ${esc(nm(w.name))}</b><div class="m">Averaging ${f(w.pct,0)}% of marks at ${f(w.acc,0)}% accuracy${w.tpq?" and "+f(w.tpq,0)+"s per question":""}. Your weakest section across ${N} mocks.</div></div>`)}
       o+=`<h2>Section averages · weakest first</h2>${SA.map(s=>secCard(s," avg")).join("")}${LEG}`;
@@ -406,11 +472,11 @@ function dash(){
 }
 
 // ---------- navigation & events ----------
-const reset=()=>{shown=null;editIdx=null;canSave=false;pend=null};
+const reset=()=>{shown=null;editIdx=null;canSave=false;pend=null;prefill=null};
 const ico=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const IC={dash:ico('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),full:ico('<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>'),sectional:ico('<circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/>'),tier2:ico('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>')};
 function tabs(){$("#tabs").innerHTML=Object.keys(LAB).map(k=>`<button class="${k===cur?"on":""}" data-tab="${k}">${IC[k]}${LAB[k]}</button>`).join("")}
-function page(){try{localStorage.setItem("cgl:ui",JSON.stringify({cur,dk,dst,dsi,st,si}))}catch(e){}cur==="dash"?dash():logPage()}
+function page(){try{localStorage.setItem("cgl:ui",JSON.stringify({cur,dk,dst,dsi,st,si,mode:pref}))}catch(e){}cur==="dash"?dash():logPage()}
 function open(v,edit){
   const[k,i]=v.split(":"),d=ld(k)[+i];if(!d)return;
   cur=k;editIdx=+i;shown=d;canSave=edit;pend=null;
@@ -421,21 +487,22 @@ function open(v,edit){
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   const d=b.dataset,redo=()=>cur==="dash"?dash():list();
-  if(d.tab){if(d.tab==="sectional"&&cur==="dash"){st=dst;si=dsi}cur=d.tab;reset();tabs();page();window.scrollTo(0,0)}
+  if(d.tab){if(d.tab==="sectional"&&cur==="dash"){st=dst;si=dsi}cur=d.tab;mode=pref;reset();tabs();page();window.scrollTo(0,0)}
   else if(d.st){st=d.st;si=st==="tier2"?0:2;reset();page()}
   else if(d.si!==undefined){si=+d.si;reset();page()}
-  else if(d.mode){mode=d.mode;page()}
+  else if(d.mode){mode=pref=d.mode;page()}
+  else if(d.prefill){prefill=shown;mode="manual";page();window.scrollTo({top:0,behavior:"smooth"})}
   else if(d.dk){dk=d.dk;pend=null;dash()}
   else if(d.dst){dst=d.dst;dsi=0;pend=null;dash()}
   else if(d.dsi!==undefined){dsi=+d.dsi;pend=null;dash()}
   else if(d.view)open(d.view,false);
   else if(d.edit)open(d.edit,true);
-  else if(d.new){reset();page()}
+  else if(d.new){mode=pref;reset();page()}
   else if(d.askdel){pend=d.askdel;redo()}
   else if(d.cdel){pend=null;redo()}
   else if(d.del){
     const[k,i]=d.del.split(":"),h=ld(k);h.splice(+i,1);sv(k,h);pend=null;
-    if(editIdx===+i&&cur===k){reset();page()}else redo();
+    if(editIdx===+i&&cur===k){reset();page()}else{if(cur===k&&editIdx!=null&&editIdx>+i)editIdx--;redo()}
   }
 });
 
