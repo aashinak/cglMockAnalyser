@@ -427,7 +427,7 @@ function dash(){
     if(dsi>=L.length)dsi=0;
     const all=ld("sectional").map((d,i)=>({d,i})).filter(r=>secTierOf(r.d)===dst);
     const of=s=>all.filter(r=>nm(r.d.sections?.[0]?.name)===nm(s[0]));
-    const meta=s=>{const r=of(s);if(!r.length)return"No attempts yet";const p=mean(r.map(x=>{const a=calc(x.d,"sectional").O;return a.mx?a.sc/a.mx*100:0}));return`${r.length} attempt${r.length>1?"s":""} · avg ${tint(f(p,0)+"%",band(p))}`};
+    const meta=s=>{const r=of(s);if(!r.length)return"No attempts yet";const A=r.map(x=>calc(x.d,"sectional").O),sc=mean(A.map(a=>a.sc)),mx=A.at(-1).mx,p=mx?sc/mx*100:0;return`${r.length} attempt${r.length>1?"s":""} · avg ${tint(f(sc)+"/"+f(mx,0),band(p))}`};
     o+=seg([["tier1","Tier 1 sectionals"],["tier2","Tier 2 sectionals"]],dst,"dst")+tiles(L.map((s,i)=>[i,nm(s[0]),COL[nm(s[0])],meta(s)]),dsi,"dsi");
     items=of(L[dsi]);
   }else items=ld(k).map((d,i)=>({d,i}));
