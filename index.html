@@ -126,6 +126,7 @@ const pt=v=>{if(typeof v==="string"&&v.includes(":")){const p=v.trim().split(":"
 const f=(v,d=1)=>String(+(+v).toFixed(d));
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const nm=s=>{s=(s||"").toLowerCase();return/reason|intellig/.test(s)?"Reasoning":/aware|gk/.test(s)?"General Awareness":/quant|math/.test(s)?"Maths":/english/.test(s)?"English":/comput/.test(s)?"Computer":(s||"Other")};
+const KN=["Reasoning","General Awareness","Maths","English","Computer"];
 const isQual=s=>Boolean(s?.qualifying)||/comput/i.test(s?.name||"");
 const secTierOf=d=>{
   if(d?.tier==="tier2"||d?.tier==="tier1")return d.tier;
@@ -142,7 +143,7 @@ const budget=(name,tier)=>(tier==="tier2"?SEC2:SEC1).find(s=>nm(s[0])===nm(name)
 const key=d=>/^\d{4}-\d\d-\d\d$/.test(d.date||"")?Date.parse(d.date):(d._t||0);
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 
-let cur="dash",mode="ai",pref="ai",prefill=null,st="tier1",si=2,shown=null,editIdx=null,canSave=false,dk="full",dst="tier1",dsi=0,pend=null;
+let cur="dash",mode="ai",pref="ai",prefill=null,st="tier1",si=2,shown=null,editIdx=null,canSave=false,dk="full",dst="tier1",dsi=0,pend=null,pv=false,flash="";
 try{const u=JSON.parse(localStorage.getItem("cgl:ui")||"{}");if(LAB[u.cur])cur=u.cur;if(["full","sectional","tier2"].includes(u.dk))dk=u.dk;if(u.dst)dst=u.dst==="tier2"?"tier2":"tier1";if(u.dsi!==undefined)dsi=n(u.dsi);if(u.st)st=u.st==="tier2"?"tier2":"tier1";if(u.si!==undefined)si=n(u.si);if(u.mode==="manual"||u.mode==="ai")mode=pref=u.mode}catch(e){}
 
 const spec=k=>{
@@ -187,10 +188,59 @@ const parseAI=t=>{
   if(a<0||b<a)throw new Error("no JSON object found in what you pasted");
   return JSON.parse(t.slice(a,b+1).replace(/,\s*([}\]])/g,"$1"));
 };
+// cleans whatever the AI returned so preview, saved entry and dashboard all agree
+const isoDate=v=>{
+  v=String(v??"").trim();
+  let m=v.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+  if(!m){const q=v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);if(q)m=[0,q[3],q[2],q[1]]}
+  if(!m)return"";
+  const y=+m[1],mo=+m[2],da=+m[3],t=new Date(y,mo-1,da);
+  if(t.getFullYear()!==y||t.getMonth()!==mo-1||t.getDate()!==da)return"";
+  return y+"-"+String(mo).padStart(2,"0")+"-"+String(da).padStart(2,"0");
+};
+function normalize(d,k){
+  d.type=k;
+  if(k==="sectional"){
+    const tr=secTierOf(d);
+    if(tr!==st){st=tr;si=0}
+    const L0=st==="tier2"?SEC2:SEC1,want=nm((L0[si]||L0[0])[0]);
+    const m={...(d.sections.find(x=>nm(x.name)===want)||d.sections.find(x=>KN.includes(nm(x.name)))||d.sections[0])};
+    if(!KN.includes(nm(m.name))){ // generic name such as "Test": take the subject from the mock name, else keep the selected tile
+      const g=L0.findIndex(s=>nm(s[0])===nm(d.mock_name));
+      m.name=L0[g>=0?g:Math.min(si,L0.length-1)][0];
+    }
+    d.sections=[m];d.tier=st;
+    const x=L0.findIndex(s=>nm(s[0])===nm(m.name));si=x>=0?x:0;
+  }
+  const sp=spec(k),LL=k==="tier2"?SEC2:k==="sectional"?(st==="tier2"?SEC2:SEC1):SEC1;
+  const pos=n(d.marks_per_correct)||sp.pos;
+  const neg=d.negative_marks!=null&&d.negative_marks!==""?Math.abs(n(d.negative_marks)):sp.neg;
+  d.marks_per_correct=pos;d.negative_marks=neg;
+  d.sections=d.sections.map(s=>{
+    const def=LL.find(x=>nm(x[0])===nm(s.name));
+    const c=Math.floor(nn(s.correct)),w=Math.floor(nn(s.wrong));
+    const tq=Math.floor(nn(s.total_q))||(def?def[1]:c+w);
+    const o={...s,name:String(s.name||(def&&def[0])||"Section"),total_q:tq,attempted:c+w,correct:c,wrong:w,
+      unattempted:Math.max(tq-c-w,0),max_score:n(s.max_score)||tq*pos,time_min:+pt(s.time_min).toFixed(2)};
+    o.score=s.score!=null&&s.score!==""?n(s.score):+(c*pos-w*neg).toFixed(2);
+    if((def&&def[4])||isQual(s))o.qualifying=true;
+    return o;
+  });
+  d.date=isoDate(d.date)||today();
+  const pc=d.percentile;
+  d.percentile=(pc==null||pc===""||!Number.isFinite(+pc))?null:Math.min(100,Math.max(0,+pc));
+  d.mock_name=String(d.mock_name||"").trim()||sp.label;
+  d.platform=String(d.platform||"").trim();
+  const ts=d.sections.reduce((a,s)=>a+s.time_min,0),tt=+pt(d.time_taken_min).toFixed(2);
+  if(k==="sectional"&&!d.sections[0].time_min&&tt)d.sections[0].time_min=tt;
+  d.time_taken_min=+(ts||tt).toFixed(2);
+  return d;
+}
 const statGrid=s=>`<div class="st"><span><b class="g">${f(s.c,0)}</b>Right</span><span><b class="r">${f(s.w,0)}</b>Wrong</span><span><b>${f(s.un,0)}</b>Skipped</span><span><b class="${s.acc?(s.acc>=85?"g":s.acc>=70?"y":"r"):""}">${f(s.acc,0)}%</b>Accuracy</span><span><b>${s.t?f(s.t)+"m":"–"}</b>${s.tpq?f(s.tpq,0)+"s/q":"time"}</span></div>`;
 const secCard=(s,suffix="")=>`<div class="sec" style="border-left:4px solid ${COL[nm(s.name)]||"var(--ln)"}"><div class="t"><b>${esc(s.name)}${s.qual?'<span class="badge">Qualifying</span>':""}</b><b>${f(s.sc)}/${f(s.mx)}${suffix}</b></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,s.pct))}%;background:${s.qual?"var(--mu)":band(s.pct)}"></i></div>${statGrid(s)}</div>`;
 
 function chart(vals,labels,mx){
+  mx=mx||1;
   const W=600,H=170,N=vals.length;
   const x=i=>N>1?36+i*(W-56)/(N-1):W/2,y=v=>H-24-Math.max(0,Math.min(mx,v))/mx*(H-44);
   const grid=[0,mx].map(g=>`<line x1="30" x2="${W-8}" y1="${y(g)}" y2="${y(g)}" stroke="var(--ln)"/><text x="0" y="${y(g)+4}" font-size="10" fill="var(--mu)">${f(g,0)}</text>`).join("");
@@ -254,7 +304,7 @@ function buildForm(k,seed){
     <div><label>Wrong</label><input type="number" inputmode="numeric" min="0" step="1" class="w" value="${n(s.wrong)||""}"></div>
     <div><label>Time (min)</label><input type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 12:30" class="tm" value="${s.time_min?esc(f(pt(s.time_min),2)):""}"></div></div>
   </div>`}).join("")}
-  <div class="row"><button class="btn" id="m_go">${editIdx!=null?"Update preview":"Analyse"}</button>${editIdx!=null?'<button class="btn g" data-new="1">Cancel</button>':""}</div>`;
+  <div class="row"><button class="btn" id="m_go">${editIdx!=null?"Preview changes":"Analyse"}</button>${editIdx!=null?'<button class="btn g" data-new="1">Cancel</button>':""}</div>`;
 }
 
 function readForm(k){
@@ -312,20 +362,21 @@ function render(d,can){
   <h2>${S.length>1?"Sections":"Details"}</h2>${S.map(s=>secCard(s)).join("")}${LEG}
   ${L.length?`<h2>Notes</h2><ul class="in">${L.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}
   <h2>My analysis</h2><textarea id="nt" placeholder="What went well, what went wrong, what to revise next...">${esc(d.note||"")}</textarea>
-  <div class="row">${can?`<button class="btn sv">${editIdx!=null?"Save changes":"Save attempt"}</button>`:`<button class="btn" id="svn">Save analysis</button><button class="btn g" data-edit="${k}:${editIdx}">Edit scores</button><button class="btn g" data-new="1">New entry</button>`}</div><div id="sv_msg"></div>`;
+  <div class="row">${can?`<button class="btn sv">${editIdx!=null?"Save changes":"Save attempt"}</button>`:`<button class="btn" id="svn">Save notes</button><button class="btn g" data-edit="${k}:${editIdx}">Edit scores</button><button class="btn g" data-new="1">New entry</button>`}</div><div id="sv_msg"></div>`;
   if(!can)$("#svn").onclick=()=>{
     const h=ld(k);if(!h[editIdx])return;
     h[editIdx].note=$("#nt").value.trim();shown=h[editIdx];
-    if(sv(k,h)){$("#sv_msg").innerHTML='<div class="ok">Analysis saved.</div>';list()}
+    if(sv(k,h)){$("#sv_msg").innerHTML='<div class="ok">Notes saved.</div>';list()}
     else $("#sv_msg").innerHTML='<div class="err">Browser storage is unavailable, could not save.</div>';
   };
   if(can)document.querySelectorAll(".sv").forEach(b=>b.onclick=()=>{
-    const h=ld(k),item={...d,_t:d._t||Date.now(),note:$("#nt").value.trim()};
+    const h=ld(k),item={...d,_t:d._t||Date.now(),note:$("#nt").value.trim()},upd=editIdx!=null&&Boolean(h[editIdx]);
     if(k==="sectional")item.tier=secTierOf(item);
-    let idx;
-    if(editIdx!=null&&h[editIdx]){h[editIdx]=item;idx=editIdx}else{h.push(item);idx=h.length-1}
-    if(sv(k,h)){open(k+":"+idx,false);$("#sv_msg").innerHTML='<div class="ok">Saved. You can keep editing your analysis here.</div>'}
-    else $("#sv_msg").innerHTML='<div class="err">Browser storage is unavailable, could not save.</div>';
+    if(upd)h[editIdx]=item;else h.push(item);
+    if(sv(k,h)){
+      flash=(upd?"Updated “":"Saved “")+(item.mock_name||"mock")+"”. Enter or paste the next one below.";
+      mode=pref;reset();page();window.scrollTo({top:0,behavior:"smooth"});
+    }else $("#sv_msg").innerHTML='<div class="err">Browser storage is unavailable, could not save.</div>';
   });
 }
 
@@ -339,11 +390,11 @@ function list(){
 
 function logPage(){
   const k=cur,L=st==="tier2"?SEC2:SEC1,viewing=shown&&!canSave;
-  let h="";
+  let h=flash?`<div class="ok" id="fl">${esc(flash)}</div>`:"";flash="";
   if(k==="sectional")h+=seg([["tier1","Tier 1"],["tier2","Tier 2"]],st,"st")+tiles(L.map((s,i)=>[i,nm(s[0]),COL[nm(s[0])],`${s[1]} Q · ${s[3]} min${s[4]?" · qualifying":""}`]),si,"si");
   h+=`<p class="m">${esc(spec(k).info)}</p>`;
   if(!viewing){
-    h+=seg([["ai","Paste AI JSON"],["manual","Manual entry"]],mode,"mode");
+    if(editIdx==null)h+=seg([["ai","Paste AI JSON"],["manual","Manual entry"]],mode,"mode");
     h+=mode==="ai"
       ?`<div class="card ai">
         <div class="stp"><span class="n">1</span><div><b>Copy the prompt</b><span class="m">Made for ${esc(spec(k).label)}</span></div></div>
@@ -382,17 +433,15 @@ function logPage(){
             const tq=n(x.total_q),at=nn(x.correct)+nn(x.wrong);
             if(tq&&at>tq)throw new Error(`${nm(x.name)}: right + wrong (${at}) is more than ${tq} questions`);
           }
-          d.type=k;
-          if(k==="sectional"){
-            d.tier=secTierOf(d);st=d.tier;
-            const x=(st==="tier2"?SEC2:SEC1).findIndex(s=>nm(s[0])===nm(d.sections[0].name));si=x>=0?x:0;
-          }
-          $("#er").textContent="";shown=d;canSave=true;render(d,true);$("#out").scrollIntoView({behavior:"smooth"});
+          const b4=st+":"+si;normalize(d,k);
+          shown=d;canSave=true;pv=true;editIdx=null;
+          if(st+":"+si!==b4)page();else{$("#er").textContent="";render(d,true)}
+          $("#out").scrollIntoView({behavior:"smooth"});
         }catch(e){$("#out").innerHTML="";$("#er").textContent="Could not read that JSON: "+e.message}
       };
       $("#an").onclick=analyse;
-      $("#js").addEventListener("paste",()=>setTimeout(analyse,60));
-      $("#cl").onclick=()=>{$("#js").value="";$("#er").textContent="";$("#out").innerHTML="";shown=null;canSave=false};
+      $("#js").addEventListener("paste",e=>{const t=(e.clipboardData||window.clipboardData)?.getData("text");if(t){e.preventDefault();e.target.value=t}setTimeout(analyse,30)});
+      $("#cl").onclick=()=>{$("#js").value="";$("#er").textContent="";$("#out").innerHTML="";shown=null;canSave=false;pv=false};
     }else{
       const live=()=>{
         const sp=spec(k),rows=[...document.querySelectorAll("#view .sec[data-name]")],allow=sp.secs.reduce((a,x)=>a+x[3],0),tr=k==="tier2"?"tier2":k==="sectional"?st:"tier1";
@@ -406,16 +455,16 @@ function logPage(){
         });
         if($("#live"))$("#live").innerHTML=`<span>Score <b>${f(sc)}/${f(mx)}</b></span><span>Time <b class="${tm>allow+.5?"r":""}">${f(tm,1)}/${allow} min</b></span>`;
       };
-      $("#view").oninput=live;live();
+      $("#view").oninput=e=>{live();if(pv&&e.target.matches("input")){if($("#nt"))shown={...shown,note:$("#nt").value};pv=false;$("#out").innerHTML=""}};live();
       $("#m_go").onclick=()=>{
         const d=readForm(k);
         for(const s of d.sections)if(s.attempted>s.total_q){$("#er").textContent=`${nm(s.name)}: right + wrong (${s.attempted}) is more than ${s.total_q} questions.`;return}
-        $("#er").textContent="";shown=d;canSave=true;render(d,true);$("#out").scrollIntoView({behavior:"smooth"});
+        $("#er").textContent="";shown=d;canSave=true;pv=true;render(d,true);$("#out").scrollIntoView({behavior:"smooth"});
       };
     }
   }
   list();
-  if(shown)render(shown,canSave);
+  if(shown&&(!canSave||pv))render(shown,canSave);
 }
 
 // ---------- dashboard ----------
@@ -472,14 +521,14 @@ function dash(){
 }
 
 // ---------- navigation & events ----------
-const reset=()=>{shown=null;editIdx=null;canSave=false;pend=null;prefill=null};
+const reset=()=>{shown=null;editIdx=null;canSave=false;pend=null;prefill=null;pv=false};
 const ico=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const IC={dash:ico('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),full:ico('<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>'),sectional:ico('<circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/>'),tier2:ico('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>')};
 function tabs(){$("#tabs").innerHTML=Object.keys(LAB).map(k=>`<button class="${k===cur?"on":""}" data-tab="${k}">${IC[k]}${LAB[k]}</button>`).join("")}
 function page(){try{localStorage.setItem("cgl:ui",JSON.stringify({cur,dk,dst,dsi,st,si,mode:pref}))}catch(e){}cur==="dash"?dash():logPage()}
-function open(v,edit){
+function openItem(v,edit){
   const[k,i]=v.split(":"),d=ld(k)[+i];if(!d)return;
-  cur=k;editIdx=+i;shown=d;canSave=edit;pend=null;
+  cur=k;editIdx=+i;shown=d;canSave=edit;pend=null;pv=false;prefill=null;
   if(k==="sectional"){st=secTierOf(d);const x=(st==="tier2"?SEC2:SEC1).findIndex(s=>nm(s[0])===nm(d.sections?.[0]?.name));si=x>=0?x:0}
   if(edit)mode="manual";
   tabs();page();window.scrollTo({top:0,behavior:"smooth"});
@@ -490,13 +539,13 @@ document.addEventListener("click",e=>{
   if(d.tab){if(d.tab==="sectional"&&cur==="dash"){st=dst;si=dsi}cur=d.tab;mode=pref;reset();tabs();page();window.scrollTo(0,0)}
   else if(d.st){st=d.st;si=st==="tier2"?0:2;reset();page()}
   else if(d.si!==undefined){si=+d.si;reset();page()}
-  else if(d.mode){mode=pref=d.mode;page()}
-  else if(d.prefill){prefill=shown;mode="manual";page();window.scrollTo({top:0,behavior:"smooth"})}
+  else if(d.mode){mode=pref=d.mode;reset();page()}
+  else if(d.prefill){prefill=shown;shown=null;canSave=false;pv=false;mode="manual";page();window.scrollTo({top:0,behavior:"smooth"})}
   else if(d.dk){dk=d.dk;pend=null;dash()}
   else if(d.dst){dst=d.dst;dsi=0;pend=null;dash()}
   else if(d.dsi!==undefined){dsi=+d.dsi;pend=null;dash()}
-  else if(d.view)open(d.view,false);
-  else if(d.edit)open(d.edit,true);
+  else if(d.view)openItem(d.view,false);
+  else if(d.edit)openItem(d.edit,true);
   else if(d.new){mode=pref;reset();page()}
   else if(d.askdel){pend=d.askdel;redo()}
   else if(d.cdel){pend=null;redo()}
@@ -511,6 +560,9 @@ let t0=null;try{t0=localStorage.getItem("cgl:theme")}catch(e){}
 applyTh(t0||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
 $("#th").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark";applyTh(t);try{localStorage.setItem("cgl:theme",t)}catch(e){}};
 
+// one-time repair: sectional entries saved earlier under a generic section name (e.g. "Test") were invisible in lists
+try{const h=ld("sectional");let ch=false;h.forEach(d=>{const s=d.sections&&d.sections[0];if(!s||KN.includes(nm(s.name)))return;
+  const L=secTierOf(d)==="tier2"?SEC2:SEC1,g=L.findIndex(x=>nm(x[0])===nm(d.mock_name));if(g>=0){s.name=L[g][0];ch=true}});if(ch)sv("sectional",h)}catch(e){}
 tabs();page();
 
 </script>
